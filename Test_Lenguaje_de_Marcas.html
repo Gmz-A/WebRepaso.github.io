@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenguaje de Marcas · Plataforma de Tests (Criba Oficial & 80/20)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Transiciones suaves */
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="bg-blue-600 p-2 rounded-xl flex items-center justify-center shadow-inner">
+                    <i class="ph-bold ph-code text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Lenguaje de Marcas</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Simulador Oficial · 9 Tests Criba + 5 Tests Esenciales + Resúmenes 80/20</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="header-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    <i class="ph-fill ph-check-circle text-emerald-400"></i>
+                    <span>14 Tests + Resúmenes 80/20</span>
+                </span>
+                <button id="btn-home" onclick="goHome()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium transition-colors border border-slate-700 cursor-pointer">
+                    <i class="ph-bold ph-house"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- =========================================================
+             VISTA 1: PANEL PRINCIPAL (14 TESTS + ALEATORIO + RESÚMENES 80/20)
+             ========================================================= -->
+        <section id="view-dashboard" class="space-y-8">
+            <!-- Cabecera de bienvenida -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+                        <i class="ph-bold ph-steering-wheel"></i>
+                        <span>Modo Examen Autoescuela · Criba Oficial &amp; Método Pareto 80/20</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Panel de Tests y Estudio Eficiente</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Practica con <strong>9 tests de 15 preguntas</strong> extraídos de las 132 preguntas de la criba oficial mezclando todos los temas, <strong>5 tests de preguntas imprescindibles</strong> seleccionados de los apuntes completos, y <strong>resúmenes Pareto 80/20</strong> para dominar cada unidad con el 20% clave del temario.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
+                        <div id="stat-completed" class="text-2xl font-extrabold text-blue-600">0</div>
+                        <div class="text-xs font-medium text-slate-500">Tests Hechos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
+                        <div id="stat-passed" class="text-2xl font-extrabold text-emerald-600">0</div>
+                        <div class="text-xs font-medium text-slate-500">Aptos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leyenda rápida -->
+            <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-500 px-1">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Bloque A: 9 Tests Criba Oficial (15 preg. mezcladas)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Bloque B: 5 Tests Preguntas Imprescindibles (Apuntes)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Resúmenes Pareto 80/20</span>
+                </div>
+                <span>Máx. 10% fallos (1 fallo en tests de 15) para Apto</span>
+            </div>
+
+            <!-- SECCIÓN 1: 9 TESTS DE 15 PREGUNTAS DE LA CRIBA OFICIAL -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wider">Bloque 1 · Criba Oficial (132 preguntas)</span>
+                    <h3 class="text-lg font-bold text-slate-900">9 Tests Mezclados de 15 Preguntas</h3>
+                </div>
+                <div id="grid-criba" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Tests 1 al 9 generados por JS -->
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: 5 TESTS DE PREGUNTAS MÁS IMPORTANTES + MÓDULOS ESPECIALES -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">Bloque 2 · Selección Clave de Apuntes + Estudio 80/20</span>
+                    <h3 class="text-lg font-bold text-slate-900">5 Tests Esenciales y Resúmenes Pareto</h3>
+                </div>
+                <div id="grid-importantes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Tests 10 al 14 + Aleatorio + Resúmenes 80/20 generados por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 2: SIMULADOR DE EXAMEN (ESTILO AUTOESCUELA)
+             ========================================================= -->
+        <section id="view-exam" class="hidden space-y-6">
+            <!-- Barra superior del examen -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="exam-badge" class="text-xs font-bold uppercase tracking-wider text-blue-600">TEST 1 · CRIBA OFICIAL</span>
+                    <h2 id="exam-title" class="text-lg sm:text-xl font-bold text-slate-900">Simulacro Mezclado</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 font-medium">Respondidas</div>
+                        <div class="text-sm font-bold text-slate-800"><span id="exam-answered-count">0</span> / <span id="exam-total-count">15</span></div>
+                    </div>
+                    <button onclick="openConfirmModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-check-square-offset text-lg"></i>
+                        <span>Finalizar Test</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Matriz de navegación rápida de preguntas -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Navegación de preguntas</span>
+                    <span class="text-xs text-slate-400">Haz clic en un número para saltar</span>
+                </div>
+                <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-15 gap-2">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+
+            <!-- Tarjeta de la pregunta actual -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span id="q-number-badge" class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <span id="q-unit-tag" class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-wider">UD1</span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1.5">Pregunta de opción múltiple</span>
+                        </div>
+                    </div>
+                    <button id="btn-clear-answer" onclick="clearCurrentAnswer()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors hidden cursor-pointer">
+                        Borrar respuesta
+                    </button>
+                </div>
+
+                <!-- Enunciado -->
+                <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                    Cargando pregunta...
+                </h3>
+
+                <!-- Opciones A, B, C, D -->
+                <div id="q-options" class="space-y-3 pt-2">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <!-- Controles Anterior / Siguiente -->
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        <i class="ph-bold ph-arrow-left"></i>
+                        <span>Anterior</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <span>Siguiente</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 3: RESULTADOS Y REVISIÓN DE FALLOS
+             ========================================================= -->
+        <section id="view-results" class="hidden space-y-8">
+            <!-- Tarjeta Resumen de Calificación -->
+            <div id="result-banner" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-6">
+                <div id="result-icon-wrap" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl">
+                    <!-- Icono dinámico -->
+                </div>
+                
+                <div class="space-y-1">
+                    <span id="result-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">APTO</span>
+                    <h2 id="result-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resultado del Examen</h2>
+                    <p id="result-subtext" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Has completado el test. Revisa tus estadísticas y analiza las preguntas falladas más abajo.</p>
+                </div>
+
+                <!-- Contadores estilo autoescuela -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto pt-2">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div id="res-correct" class="text-3xl font-extrabold text-emerald-600">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 uppercase mt-1">Aciertos</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                        <div id="res-wrong" class="text-3xl font-extrabold text-rose-600">0</div>
+                        <div class="text-xs font-semibold text-rose-800 uppercase mt-1">Fallos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <div id="res-blank" class="text-3xl font-extrabold text-slate-600">0</div>
+                        <div class="text-xs font-semibold text-slate-600 uppercase mt-1">Sin responder</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                        <div id="res-score" class="text-3xl font-extrabold text-blue-600">0.0</div>
+                        <div class="text-xs font-semibold text-blue-800 uppercase mt-1">Nota sobre 10</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                    <button onclick="retryCurrentTest()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>Repetir este Test</span>
+                    </button>
+                    <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Volver al Panel Principal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtro de revisión (Solo Fallos / Todas) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Revisión detallada de preguntas</h3>
+                    <p class="text-sm text-slate-500">Compara tu respuesta con la opción correcta y lee la justificación basada en los apuntes.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+                    <button id="filter-wrong" onclick="renderReviewList('wrong')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer">
+                        Ver solo falladas / en blanco (<span id="count-wrong-tab">0</span>)
+                    </button>
+                    <button id="filter-all" onclick="renderReviewList('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        Ver todas (<span id="count-all-tab">15</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Listado de preguntas corregidas -->
+            <div id="review-list" class="space-y-4">
+                <!-- Tarjetas de revisión generadas por JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 4: RESÚMENES PARETO 80/20 DEL TEMARIO
+             ========================================================= -->
+        <section id="view-summaries" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold mb-2">
+                        <i class="ph-bold ph-lightning"></i>
+                        <span>Método Pareto 80/20 · El 20% Esencial que Explica el 80% del Examen</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resúmenes Clave por Unidad</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Sintetiza la estructura mental, las reglas trampa y los conceptos nucleares de cada tema para comprender todo el temario sin perderte en detalles secundarios.</p>
+                </div>
+                <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 self-start cursor-pointer">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span>Volver al Panel</span>
+                </button>
+            </div>
+
+            <!-- Pestañas de Unidades en Resúmenes -->
+            <div class="flex flex-wrap gap-2" id="summary-tabs">
+                <!-- Generadas por JS -->
+            </div>
+
+            <!-- Contenido del Resumen Seleccionado -->
+            <div id="summary-content" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <!-- Contenido inyectado por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA FINALIZAR TEST (Sin alert/confirm nativo) -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+            <div class="flex items-center gap-3 text-amber-600">
+                <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning-circle text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">¿Finalizar y corregir el test?</h3>
+                    <p id="modal-confirm-text" class="text-sm text-slate-600 mt-0.5">Has respondido X de 15 preguntas.</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                Una vez entregado el examen no podrás modificar tus respuestas y pasarás directamente a ver tu nota y los fallos cometidos.
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm cursor-pointer">
+                    Seguir revisando
+                </button>
+                <button onclick="finishExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm cursor-pointer">
+                    Entregar Examen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i class="ph-fill ph-info text-amber-400 text-lg"></i>
+            <span id="toast-message">Información del sistema.</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BASE DE DATOS DE PREGUNTAS Y RESÚMENES PARETO 80/20
+         ========================================================= -->
+    <script>
+        /**
+         * BANCO DE LAS 132 PREGUNTAS OFICIALES DE LA CRIBA (Criba_Lenguajes_de_Marcas_.pdf)
+         * Indexadas de 1 a 132 para distribuirlas de forma mezclada y equilibrada en 9 tests de 15 preguntas.
+         */
+        const CRIBA_POOL = {
+            // UD1 (1..5)
+            1: { unit: "UD1 · Entorno", q: "¿Cuál es el objetivo principal de usar VS Code en estas prácticas? (UD1-01)", options: ["Sustituir las reglas de los lenguajes de marcas.", "Editar y organizar documentos HTML, CSS y XML.", "Publicar automáticamente todos los archivos.", "Convertir cualquier documento en válido."], correct: 1, explanation: "VS Code es un editor ligero y extensible diseñado para escribir, organizar y depurar documentos HTML, CSS y XML." },
+            2: { unit: "UD1 · Entorno", q: "¿Qué aporta Live Server durante una práctica de HTML y CSS? (UD1-06)", options: ["La validación automática de todas las DTD.", "La publicación de la página en Internet.", "La visualización mediante un servidor local y la recarga al guardar.", "La creación de etiquetas XML personalizadas."], correct: 2, explanation: "Live Server levanta un servidor HTTP local y actualiza el navegador automáticamente cada vez que guardas cambios." },
+            3: { unit: "UD1 · Entorno", q: "¿Qué garantiza aplicar un formateador compatible a un documento? (UD1-07)", options: ["Que cumple cualquier DTD.", "Que su formato e indentación siguen reglas consistentes.", "Que no tiene ningún error de contenido.", "Que se ha publicado en Internet."], correct: 1, explanation: "Formateadores como Prettier unifican sangrías y saltos de línea, facilitando la lectura pero sin validar semántica ni DTD." },
+            4: { unit: "UD1 · Entorno", q: "¿Qué afirmación sobre una página HTML sencilla es correcta? (UD1-09)", options: ["Puede abrirse en un navegador sin instalar Node.js y npm.", "Necesita siempre una cuenta de GitHub.", "Solo se visualiza si tiene una DTD.", "Necesita siempre un Pull Request antes de abrirse."], correct: 0, explanation: "Un archivo .html básico se abre directamente en cualquier navegador; Node.js y npm son herramientas complementarias." },
+            5: { unit: "UD1 · Entorno", q: "Una página se ve correctamente en el navegador. ¿Qué conclusión es adecuada? (UD1-10)", options: ["El código necesariamente está libre de errores.", "El archivo cumple una DTD XML.", "Conviene revisar el código porque el navegador puede tolerar errores.", "La página ya está publicada en Internet."], correct: 2, explanation: "Los navegadores corrigen errores visuales sobre la marcha, ocultando fallos que rompen accesibilidad o estándares." },
+
+            // UD2 (6..37)
+            6: { unit: "UD2 · HTML5", q: "¿Qué papel cumple HTML en una página? (UD2-01)", options: ["Aplicar exclusivamente colores y márgenes.", "Ejecutar bucles y funciones.", "Procesar datos en el servidor.", "Estructurar y dar significado al contenido."], correct: 3, explanation: "HTML define la estructura y semántica del contenido; CSS da estilos y JavaScript aporta lógica." },
+            7: { unit: "UD2 · HTML5", q: "¿Qué hace <!DOCTYPE html>? (UD2-02)", options: ["Declara el idioma del documento.", "Solicita el modo estándar del navegador.", "Enlaza la hoja CSS.", "Inserta un título visible."], correct: 1, explanation: "Indica al navegador que renderice el documento siguiendo la especificación estándar moderna de HTML5." },
+            8: { unit: "UD2 · HTML5", q: "¿Qué elemento define el texto de la pestaña? (UD2-03)", options: ["<h1> dentro de <body>.", "<title> dentro de <head>.", "<meta charset> dentro de <head>.", "<footer> dentro de <body>."], correct: 1, explanation: "La etiqueta <title> ubicada en <head> establece el título de la pestaña y de los resultados en buscadores." },
+            9: { unit: "UD2 · HTML5", q: "¿Qué configuración declara la codificación del archivo? (UD2-04)", options: ["<html lang=\"es\">.", "<meta name=\"viewport\">.", "<link rel=\"stylesheet\">.", "<meta charset=\"UTF-8\">."], correct: 3, explanation: "UTF-8 asegura que caracteres especiales como tildes y eñes se muestren correctamente." },
+            10: { unit: "UD2 · HTML5", q: "¿Qué pareja de elementos es adecuada para listas numeradas? (UD2-05)", options: ["<ol> y <li>.", "<ul> y <li>.", "<p> y <br>.", "<nav> y <a>."], correct: 0, explanation: "<ol> (Ordered List) crea listas numeradas donde cada ítem se envuelve en <li>." },
+            11: { unit: "UD2 · HTML5", q: "¿Qué alternativa corresponde a una imagen puramente decorativa? (UD2-06)", options: ["alt=\"\".", "Omitir siempre el atributo alt.", "alt=\"imagen\".", "title=\"decoración\" en lugar de alt."], correct: 0, explanation: "Un atributo alt vacío indica a los lectores de pantalla que ignoren la imagen por ser meramente estética." },
+            12: { unit: "UD2 · HTML5", q: "¿Cuál es la anidación correcta? (UD2-07)", options: ["<p>Un texto <em>importante</p></em>", "<p>Un texto <em>importante</p>", "<p>Un texto <em>importante</em></em>", "<p>Un texto <em>importante</em>.</p>"], correct: 3, explanation: "Las etiquetas HTML deben cerrarse en orden estricto LIFO (la última abierta es la primera en cerrarse)." },
+            13: { unit: "UD2 · HTML5", q: "¿Qué atributo debe tener un valor único en el documento? (UD2-10)", options: ["class.", "title.", "id.", "lang."], correct: 2, explanation: "El identificador id debe ser único en toda la página para anclas, CSS, JS y referencias de accesibilidad." },
+            14: { unit: "UD2 · HTML5", q: "¿Cómo asignas dos clases a un mismo elemento? (UD2-11)", options: ["class=\"boton primario\".", "class=\"boton, primario\".", "id=\"boton primario\".", "class=\"boton\" class=\"primario\"."], correct: 0, explanation: "Las distintas clases de un elemento se separan mediante espacios en blanco dentro del atributo class." },
+            15: { unit: "UD2 · HTML5", q: "¿Cómo haces opcional un campo que tiene required? (UD2-13)", options: ["Escribes required=\"false\".", "Escribes required=\"0\".", "Quitas required.", "Cambias su title."], correct: 2, explanation: "En HTML5 los atributos booleanos como required se activan por su simple presencia; para desactivarlos hay que eliminarlos." },
+            16: { unit: "UD2 · HTML5", q: "¿Qué elemento usarías para una noticia que se entiende al compartirla sola? (UD2-19)", options: ["<nav>.", "<article>.", "<main> para cada noticia.", "<footer>."], correct: 1, explanation: "<article> representa una pieza de contenido independiente y autocontenida." },
+            17: { unit: "UD2 · HTML5", q: "¿Qué elemento agruparía noticias bajo el tema «Deportes»? (UD2-20)", options: ["<section> con un encabezado descriptivo.", "<span> para señalar contenido principal.", "<footer> para toda la categoría.", "<nav> aunque solo haya noticias y no navegación."], correct: 0, explanation: "<section> agrupa contenido temáticamente relacionado con su correspondiente encabezado." },
+            18: { unit: "UD2 · HTML5", q: "¿Qué etiqueta señala el contenido dominante de la página? (UD2-21)", options: ["<header>.", "<main>.", "<aside>.", "<footer>."], correct: 1, explanation: "<main> delimita el contenido principal único del documento." },
+            19: { unit: "UD2 · HTML5", q: "¿Qué usarías para una lista de recursos complementarios a un artículo? (UD2-22)", options: ["<aside>.", "<main>.", "<head>.", "<title>."], correct: 0, explanation: "<aside> contiene información secundaria o tangencial relacionada con el contenido principal." },
+            20: { unit: "UD2 · HTML5", q: "¿Qué etiqueta da significado a un bloque de navegación principal? (UD2-23)", options: ["<ul> sin ningún contenedor semántico.", "<p>.", "<strong>.", "<nav>."], correct: 3, explanation: "<nav> identifica secciones dedicadas a los enlaces principales de navegación." },
+            21: { unit: "UD2 · HTML5", q: "¿Cuándo conviene usar un div? (UD2-24)", options: ["Cuando hace falta un contenedor neutro para maquetar.", "Siempre que un bloque sea una noticia.", "Para sustituir todos los encabezados.", "Para representar el idioma de la página."], correct: 0, explanation: "<div> es un contenedor de bloque sin significado semántico usado para maquetación o agrupación CSS/JS." },
+            22: { unit: "UD2 · HTML5", q: "¿Qué elemento reproduce un podcast de forma nativa? (UD2-27)", options: ["<audio>.", "<canvas>.", "<figcaption>.", "<track> por sí solo."], correct: 0, explanation: "<audio> permite reproducir pistas de sonido de forma nativa sin plugins externos." },
+            23: { unit: "UD2 · HTML5", q: "¿Cómo ofreces MP4 y WebM para el mismo vídeo? (UD2-28)", options: ["Poniendo ambas rutas en poster.", "Con dos atributos src en el mismo elemento.", "Con varios elementos <source> dentro de <video>.", "Guardando ambos formatos en un archivo VTT."], correct: 2, explanation: "Varios elementos <source> permiten al navegador elegir el primer códec/formato compatible." },
+            24: { unit: "UD2 · HTML5", q: "¿Qué atributo muestra una imagen antes de reproducir el vídeo? (UD2-29)", options: ["poster.", "controls.", "muted.", "loop."], correct: 0, explanation: "poster define la imagen de vista previa hasta que el usuario inicia la reproducción." },
+            25: { unit: "UD2 · HTML5", q: "¿Qué es correcto sobre autoplay? (UD2-32)", options: ["Garantiza iniciar con sonido en todos los navegadores.", "Activa los subtítulos por sí solo.", "Es equivalente a loop.", "Solicita reproducir automáticamente y puede estar bloqueado."], correct: 3, explanation: "Los navegadores modernos suelen bloquear el autoplay si el vídeo no lleva también el atributo muted." },
+            26: { unit: "UD2 · HTML5", q: "¿Qué atributo del form indica adónde se envían los datos? (UD2-36)", options: ["method.", "action.", "name.", "autocomplete."], correct: 1, explanation: "action especifica la URL del servidor que procesará el formulario." },
+            27: { unit: "UD2 · HTML5", q: "¿Qué afirmación sobre POST es correcta? (UD2-37)", options: ["Cifra los datos automáticamente.", "Envía los datos en el cuerpo; para cifrar el transporte se usa HTTPS.", "Coloca siempre los datos en la URL.", "Impide por sí solo que se manipulen datos."], correct: 1, explanation: "POST oculta los parámetros de la URL enviándolos en el cuerpo HTTP, pero requiere HTTPS para cifrarlos." },
+            28: { unit: "UD2 · HTML5", q: "¿Cómo asocias una etiqueta visible con un campo? (UD2-38)", options: ["El for del label coincide con el id del campo.", "El placeholder coincide con el name.", "Los dos elementos tienen el mismo id.", "El action coincide con el title."], correct: 0, explanation: "Vincular for con id mejora la accesibilidad y permite hacer clic en la etiqueta para enfocar el campo." },
+            29: { unit: "UD2 · HTML5", q: "¿Qué atributo identifica el campo en los datos del formulario? (UD2-39)", options: ["id.", "placeholder.", "name.", "class."], correct: 2, explanation: "Sin el atributo name, el navegador no envía el valor de ese campo al servidor." },
+            30: { unit: "UD2 · HTML5", q: "¿Qué comprueba type=\"email\" en el navegador? (UD2-40)", options: ["Que el buzón exista.", "Que la persona sea dueña del buzón.", "Que el texto tenga formato de correo válido para el control.", "Que la dirección no esté ya registrada."], correct: 2, explanation: "Realiza una validación sintáctica básica de estructura de email en el lado cliente." },
+            31: { unit: "UD2 · HTML5", q: "¿Qué combinación define límites numéricos e incrementos? (UD2-42)", options: ["minlength, maxlength y title.", "action, method y name.", "pattern, poster y preload.", "min, max y step."], correct: 3, explanation: "min establece el valor mínimo, max el máximo y step el salto entre valores válidos." },
+            32: { unit: "UD2 · HTML5", q: "¿Qué añade pattern a un campo de texto compatible? (UD2-43)", options: ["Un texto de ayuda visible automáticamente en todos los casos.", "Una regla de formato basada en una expresión regular.", "Un límite máximo de fecha.", "Un selector de hora."], correct: 1, explanation: "Permite exigir patrones exactos (como DNI o código postal) mediante expresiones regulares." },
+            33: { unit: "UD2 · HTML5", q: "¿Qué usarías para agrupar campos y dar nombre al grupo? (UD2-44)", options: ["<div> con placeholder.", "<fieldset> con <legend>.", "<label> con <footer>.", "<form> con <title> como hijo visible."], correct: 1, explanation: "<fieldset> agrupa controles relacionados y <legend> proporciona el título accesible del grupo." },
+            34: { unit: "UD2 · HTML5", q: "¿Qué atributo indica el destino de un enlace? (UD2-46)", options: ["href.", "src.", "alt.", "class."], correct: 0, explanation: "href (Hypertext Reference) especifica la URL o ancla de destino en etiquetas <a>." },
+            35: { unit: "UD2 · HTML5", q: "¿Cuál es una URL absoluta? (UD2-47)", options: ["guia.html", "https://ejemplo.org/guia.html", "/guia.html", "#guia"], correct: 1, explanation: "Incluye el protocolo (https://) y el nombre de dominio completo." },
+            36: { unit: "UD2 · HTML5", q: "¿Qué destino busca href=\"#horario\"? (UD2-49)", options: ["El elemento con class=\"horario\".", "El primer elemento title.", "El elemento con id=\"horario\".", "El archivo horario.pdf."], correct: 2, explanation: "El carácter # crea un enlace ancla hacia el elemento que posea ese id en la misma página." },
+            37: { unit: "UD2 · HTML5", q: "¿Qué combinación añade una protección explícita cuando abres en otra pestaña? (UD2-50)", options: ["target=\"_self\" con alt=\"seguro\".", "download con class=\"seguro\".", "href=\"#\" con title=\"seguro\".", "target=\"_blank\" con rel=\"noopener noreferrer\"."], correct: 3, explanation: "Evita vulnerabilidades de tabnabbing y mejora el aislamiento de procesos en el navegador." },
+
+            // UD3 (38..79)
+            38: { unit: "UD3 · CSS3", q: "¿Qué parte de una regla CSS determina a qué elementos se aplica? (UD3-02)", options: ["La propiedad", "El valor", "El selector", "El comentario"], correct: 2, explanation: "El selector apunta a los elementos del DOM que recibirán las declaraciones." },
+            39: { unit: "UD3 · CSS3", q: "¿Qué sintaxis representa una declaración CSS válida? (UD3-03)", options: ["{color blue}", "color -> blue", "color: blue;", "color = blue;"], correct: 2, explanation: "Formato estándar: propiedad dos puntos valor punto y coma." },
+            40: { unit: "UD3 · CSS3", q: "¿Cuál es la forma recomendada para reutilizar estilos entre muchas páginas? (UD3-05)", options: ["Un atributo style en cada elemento", "Repetir una etiqueta font", "Copiar el mismo bloque en cada página", "Una hoja CSS externa"], correct: 3, explanation: "Centraliza el diseño en un archivo .css cacheable por el navegador." },
+            41: { unit: "UD3 · CSS3", q: "¿Qué etiqueta enlaza una hoja externa en HTML? (UD3-06)", options: ["<link rel=\"stylesheet\" href=\"estilos.css\">", "<style src=\"estilos.css\">", "<css href=\"estilos.css\">", "<script href=\"estilos.css\">"], correct: 0, explanation: "Se coloca dentro de <head> con rel=\"stylesheet\"." },
+            42: { unit: "UD3 · CSS3", q: "¿Cómo se escribe un comentario CSS? (UD3-08)", options: ["// comentario", "<!-- comentario -->", "## comentario", "/* comentario */"], correct: 3, explanation: "En CSS solo existen los comentarios delimitados por /* y */." },
+            43: { unit: "UD3 · CSS3", q: "¿Qué selector afecta a todos los párrafos? (UD3-11)", options: ["[p]", "#p", "p", ".p"], correct: 2, explanation: "El selector de tipo o etiqueta se escribe directamente con el nombre del elemento (p)." },
+            44: { unit: "UD3 · CSS3", q: "¿Qué selector corresponde a class=\"aviso\"? (UD3-12)", options: ["#aviso", ".aviso", "aviso", "*aviso"], correct: 1, explanation: "El punto (.) precede siempre al nombre de una clase CSS." },
+            45: { unit: "UD3 · CSS3", q: "¿Qué selector corresponde a id=\"cabecera\"? (UD3-13)", options: ["cabecera", ".cabecera", "@cabecera", "#cabecera"], correct: 3, explanation: "La almohadilla (#) precede al identificador único." },
+            46: { unit: "UD3 · CSS3", q: "¿Qué selecciona input[type=\"email\"]? (UD3-14)", options: ["Solo el primer input", "Todos los formularios", "Los input cuyo atributo type vale email", "Todos los enlaces a correos"], correct: 2, explanation: "Selector de atributo exacto entre corchetes." },
+            47: { unit: "UD3 · CSS3", q: "¿Qué selecciona article p? (UD3-15)", options: ["Solo los hijos directos p", "Los article que siguen a p", "Los párrafos descendientes de article", "Todos los article y p"], correct: 2, explanation: "El espacio es el combinador descendiente (a cualquier profundidad)." },
+            48: { unit: "UD3 · CSS3", q: "¿Qué selecciona div > p? (UD3-16)", options: ["Todos los párrafos dentro de div a cualquier nivel", "Los párrafos hijos directos de div", "El primer hermano p después de div", "Todos los div que contienen p"], correct: 1, explanation: "El signo > es el combinador de hijo directo." },
+            49: { unit: "UD3 · CSS3", q: "¿Qué selecciona h2 + p? (UD3-17)", options: ["El párrafo inmediatamente siguiente y hermano de h2", "Todos los párrafos dentro de h2", "El párrafo anterior a h2", "Todos los párrafos posteriores"], correct: 0, explanation: "El signo + es el combinador de hermano adyacente inmediato." },
+            50: { unit: "UD3 · CSS3", q: "¿Cuándo se aplica :hover? (UD3-19)", options: ["Cuando se imprime", "Cuando el elemento recibe teclado exclusivamente", "Cuando el puntero está sobre el elemento", "Cuando se carga el HTML"], correct: 2, explanation: "Pseudoclase dinámica activada al pasar el cursor encima." },
+            51: { unit: "UD3 · CSS3", q: "¿Qué pseudoclase identifica un elemento con foco? (UD3-20)", options: [":focus", ":checked-child", ":hover", "::focus"], correct: 0, explanation: "Fundamental para accesibilidad en navegación por teclado." },
+            52: { unit: "UD3 · CSS3", q: "¿Qué selecciona li:nth-child(odd)? (UD3-21)", options: ["Los li en posiciones impares entre sus hermanos", "Solo el primer li", "Todos los li que tengan id odd", "Los li que estén ocultos"], correct: 0, explanation: "odd selecciona los elementos impares (1º, 3º, 5º...)." },
+            53: { unit: "UD3 · CSS3", q: "¿Qué unidad se calcula respecto al tamaño de fuente de la raíz html? (UD3-27)", options: ["vw", "rem", "px", "vh"], correct: 1, explanation: "rem (root em) toma siempre como base el font-size del elemento <html>." },
+            54: { unit: "UD3 · CSS3", q: "¿Qué unidad representa el 1% del ancho del viewport? (UD3-28)", options: ["rem", "px", "vh", "vw"], correct: 3, explanation: "vw equivale a 1/100 de la anchura de la ventana gráfica." },
+            55: { unit: "UD3 · CSS3", q: "¿Qué unidad representa el 1% del alto del viewport? (UD3-29)", options: ["vh", "pt", "vw", "em"], correct: 0, explanation: "vh equivale a 1/100 de la altura de la ventana gráfica." },
+            56: { unit: "UD3 · CSS3", q: "¿Qué propiedad define la familia tipográfica? (UD3-33)", options: ["line-height", "font-family", "font-weight", "font-style"], correct: 1, explanation: "Permite definir una lista de fuentes con respaldo genérico (font stack)." },
+            57: { unit: "UD3 · CSS3", q: "¿Qué propiedad modifica el grosor de la letra? (UD3-35)", options: ["font-weight", "line-height", "font-style", "letter-spacing"], correct: 0, explanation: "Controla pesos desde 100 hasta 900 (normal=400, bold=700)." },
+            58: { unit: "UD3 · CSS3", q: "¿Cuál es el orden de las capas del modelo de caja, de dentro hacia fuera? (UD3-39)", options: ["Margin, contenido, border, padding", "Contenido, padding, border, margin", "Contenido, margin, padding, border", "Padding, margin, contenido, border"], correct: 1, explanation: "De interior a exterior: Content → Padding → Border → Margin." },
+            59: { unit: "UD3 · CSS3", q: "¿Qué zona crea espacio entre contenido y borde? (UD3-40)", options: ["outline", "margin", "z-index", "padding"], correct: 3, explanation: "padding es el relleno interior que separa el contenido del borde de la caja." },
+            60: { unit: "UD3 · CSS3", q: "¿Qué zona separa exteriormente unas cajas de otras? (UD3-41)", options: ["border-radius", "margin", "padding", "content"], correct: 1, explanation: "margin es el margen externo alrededor del borde." },
+            61: { unit: "UD3 · CSS3", q: "¿Qué hace box-sizing: border-box? (UD3-43)", options: ["Incluye margin en el width", "Convierte el elemento en inline", "Elimina los bordes", "Incluye padding y border en el width declarado"], correct: 3, explanation: "Evita que añadir relleno o borde aumente el ancho total de la caja." },
+            62: { unit: "UD3 · CSS3", q: "¿Qué valor de display retira el elemento del flujo? (UD3-44)", options: ["block", "none", "inline-block", "inline"], correct: 1, explanation: "display: none oculta el elemento y libera por completo su espacio." },
+            63: { unit: "UD3 · CSS3", q: "¿Qué diferencia visibility:hidden de display:none? (UD3-45)", options: ["Conserva el espacio del elemento", "Elimina el espacio siempre", "Cambia a position:fixed", "Solo oculta imágenes"], correct: 0, explanation: "visibility: hidden vuelve invisible el elemento pero mantiene su hueco reservado." },
+            64: { unit: "UD3 · CSS3", q: "¿Qué display permite ancho y alto y puede compartir línea? (UD3-46)", options: ["contents únicamente", "inline-block", "none", "inline"], correct: 1, explanation: "inline-block fluye en línea aceptando width, height y márgenes verticales." },
+            65: { unit: "UD3 · CSS3", q: "¿Cuál es el valor de position por defecto? (UD3-47)", options: ["static", "absolute", "fixed", "sticky"], correct: 0, explanation: "Los elementos siguen el flujo normal del documento." },
+            66: { unit: "UD3 · CSS3", q: "¿Qué posición desplaza visualmente un elemento conservando su espacio original? (UD3-48)", options: ["static", "absolute", "relative", "fixed"], correct: 2, explanation: "relative mueve el elemento respecto a sí mismo sin afectar al resto de elementos." },
+            67: { unit: "UD3 · CSS3", q: "¿Respecto a qué se sitúa normalmente un elemento absolute? (UD3-49)", options: ["Al último elemento del body", "Siempre a su hermano siguiente", "Siempre a la pantalla física", "Al ancestro posicionado más cercano"], correct: 3, explanation: "Toma como referencia el primer contenedor padre con position distinto de static." },
+            68: { unit: "UD3 · CSS3", q: "¿Qué position resulta apropiado para una cabecera anclada al viewport? (UD3-50)", options: ["fixed", "relative", "inherit únicamente", "static"], correct: 0, explanation: "fixed mantiene el elemento fijo respecto a la ventana durante el scroll." },
+            69: { unit: "UD3 · CSS3", q: "¿Qué position se fija al alcanzar un umbral durante el desplazamiento? (UD3-51)", options: ["initial", "absolute", "sticky", "static"], correct: 2, explanation: "Alterna entre comportamiento relativo y fijo al alcanzar el umbral (ej. top: 0)." },
+            70: { unit: "UD3 · CSS3", q: "¿Qué propiedad controla el orden de superposición de elementos posicionados? (UD3-52)", options: ["font-weight", "line-height", "z-index", "box-sizing"], correct: 2, explanation: "Un z-index mayor sitúa el elemento por delante en el eje Z." },
+            71: { unit: "UD3 · CSS3", q: "¿Qué pretende el diseño responsive? (UD3-53)", options: ["Adaptar una misma interfaz a distintos tamaños de pantalla", "Sustituir CSS por imágenes", "Usar solo tamaños fijos", "Crear obligatoriamente dos webs independientes"], correct: 0, explanation: "Permite que un mismo HTML/CSS se adapte fluidamente a móvil, tablet y escritorio." },
+            72: { unit: "UD3 · CSS3", q: "¿Qué directiva CSS permite aplicar reglas condicionadas por el medio? (UD3-54)", options: ["@media", "@mobile", "@screen-width", "@importante"], correct: 0, explanation: "Las media queries evalúan condiciones como ancho de pantalla u orientación." },
+            73: { unit: "UD3 · CSS3", q: "¿Cuándo se activa @media (min-width:768px)? (UD3-55)", options: ["Solo exactamente a 768px", "Con viewport de al menos 768px", "Cuando el elemento mide 768px de alto", "Solo por debajo de 768px"], correct: 1, explanation: "Se activa cuando el ancho de la ventana es igual o superior a 768px." },
+            74: { unit: "UD3 · CSS3", q: "¿Qué estrategia describe mobile-first? (UD3-56)", options: ["Eliminar las media queries", "Crear una URL distinta por teléfono", "Diseñar primero solo escritorio", "Diseñar la base para móvil y ampliar para pantallas mayores"], correct: 3, explanation: "Parte de estilos móviles ligeros y añade mejoras progresivas con min-width." },
+            75: { unit: "UD3 · CSS3", q: "¿Cómo se declara una propiedad personalizada CSS? (UD3-61)", options: ["color-principal := #3498db;", "var color-principal = blue;", "--color-principal: #3498db;", "$color-principal = #3498db;"], correct: 2, explanation: "Las Custom Properties siempre comienzan con doble guion (--)." },
+            76: { unit: "UD3 · CSS3", q: "¿Cómo se utiliza una variable CSS? (UD3-62)", options: ["color: var(--color-principal);", "color: variable.color-principal;", "color: use(--color-principal);", "color: $color-principal;"], correct: 0, explanation: "Se invocan mediante la función var()." },
+            77: { unit: "UD3 · CSS3", q: "¿Qué es un framework CSS? (UD3-69)", options: ["Un lenguaje que reemplaza HTML", "Un protocolo de red", "Un sistema gestor de bases de datos", "Una colección reutilizable de estilos, componentes o utilidades"], correct: 3, explanation: "Acelera el desarrollo ofreciendo sistemas de rejilla, componentes o clases utilitarias." },
+            78: { unit: "UD3 · CSS3", q: "¿Qué enfoque caracteriza a Bootstrap en el tema? (UD3-70)", options: ["Componentes predefinidos", "Sustitución del DOM", "Solo clases atómicas sin componentes", "Programación del servidor"], correct: 0, explanation: "Ofrece componentes listos para usar (botones, navbars, modales) y rejilla de 12 columnas." },
+            79: { unit: "UD3 · CSS3", q: "¿Qué filosofía caracteriza a Tailwind CSS? (UD3-73)", options: ["Utility-first", "Solo diseño para impresión", "Solo CSS en línea mediante style", "Solo componentes cerrados"], correct: 0, explanation: "Compone interfaces directamente en el HTML mediante clases atómicas de utilidad." },
+
+            // UD4 (80..106)
+            80: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad se aplica al contenedor para activar Flexbox? (UD4-01)", options: ["position: flex;", "flex-direction: flex;", "display: flex;", "align-items: flex;"], correct: 2, explanation: "Activa el contexto flex sobre el contenedor y convierte sus hijos directos en flex items." },
+            81: { unit: "UD4 · Flexbox/Grid", q: "¿Cuál es la principal característica de Flexbox? (UD4-02)", options: ["Organiza elementos prioritariamente en una dimensión.", "Sustituye las etiquetas semánticas.", "Exige definir siempre filas y columnas a la vez.", "Solo funciona con tablas HTML."], correct: 0, explanation: "Distribuye elementos a lo largo de un eje principal (fila o columna)." },
+            82: { unit: "UD4 · Flexbox/Grid", q: "¿Cuál es la función de justify-content en Flexbox? (UD4-04)", options: ["Definir el grosor de sus bordes.", "Establecer la fuente del texto.", "Distribuir elementos a lo largo del eje principal.", "Modificar el orden del DOM."], correct: 2, explanation: "Controla la alineación y el reparto de espacio sobrante en el eje principal." },
+            83: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad alinea los flex items sobre el eje secundario? (UD4-05)", options: ["flex-direction", "grid-area", "justify-content", "align-items"], correct: 3, explanation: "Alinea los ítems en el eje perpendicular al eje principal (cross axis)." },
+            84: { unit: "UD4 · Flexbox/Grid", q: "¿Qué consigue justify-content: space-between cuando hay espacio disponible? (UD4-06)", options: ["Los ordena alfabéticamente.", "Centra todos los elementos sin separación.", "Agrega el mismo margen exterior a todos los lados.", "Deja el primero al inicio y el último al final, repartiendo los huecos intermedios."], correct: 3, explanation: "Pega los ítems extremos a los bordes y reparte espacios iguales entre los intermedios." },
+            85: { unit: "UD4 · Flexbox/Grid", q: "¿Cuál es la finalidad principal de gap en Flexbox? (UD4-10)", options: ["Reordenar elementos visualmente.", "Establecer separación entre elementos.", "Cambiar el ancho de la ventana.", "Crear un borde en cada item."], correct: 1, explanation: "Introduce espacio exclusivamente entre elementos adyacentes sin afectar a los bordes exteriores." },
+            86: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad permite que los flex items pasen a otra línea? (UD4-11)", options: ["justify-content: center;", "flex-wrap: wrap;", "align-items: stretch;", "flex-direction: reverse;"], correct: 1, explanation: "Permite que los elementos salten a nuevas líneas cuando superan el ancho del contenedor." },
+            87: { unit: "UD4 · Flexbox/Grid", q: "¿Qué combinación centra un elemento en ambos ejes en un contenedor flex? (UD4-12)", options: ["justify-content: center; y align-items: center;", "gap: center; y order: center;", "grid-area: center; y float: center;", "flex-grow: center; y flex-basis: center;"], correct: 0, explanation: "Centra simultáneamente sobre el eje principal y el eje secundario." },
+            88: { unit: "UD4 · Flexbox/Grid", q: "¿Cuál de estos elementos se convierte en flex item al aplicar display: flex a un div? (UD4-14)", options: ["Todos sus descendientes sin excepción al mismo nivel.", "Cada hijo directo de ese div.", "Solo los enlaces del documento.", "Todos los elementos de toda la página."], correct: 1, explanation: "Solo los hijos inmediatos pasan a ser flex items." },
+            89: { unit: "UD4 · Flexbox/Grid", q: "¿Qué controla flex-grow? (UD4-16)", options: ["La transparencia del item.", "El orden semántico HTML.", "El factor de crecimiento cuando sobra espacio.", "El número de columnas CSS Grid."], correct: 2, explanation: "Define cuánto espacio libre absorbe cada ítem proporcionalmente." },
+            90: { unit: "UD4 · Flexbox/Grid", q: "¿Qué controla flex-shrink? (UD4-17)", options: ["El orden de tabulación del teclado.", "El factor de reducción cuando falta espacio.", "La longitud de los textos.", "El espacio entre filas de Grid."], correct: 1, explanation: "Indica cuánto se encoge un ítem si el contenido excede el contenedor." },
+            91: { unit: "UD4 · Flexbox/Grid", q: "¿Qué indica flex-basis? (UD4-18)", options: ["La distancia de un borde exterior.", "El número de filas HTML.", "El tamaño base del item sobre el eje principal.", "El tamaño máximo de la ventana del navegador."], correct: 2, explanation: "Establece el tamaño inicial del elemento antes de repartir espacio sobrante." },
+            92: { unit: "UD4 · Flexbox/Grid", q: "¿Cuál es el orden de valores de la abreviatura flex: 1 1 0%? (UD4-21)", options: ["grow, shrink, basis", "order, grow, shrink", "shrink, basis, grow", "basis, order, gap"], correct: 0, explanation: "Orden oficial: flex-grow, flex-shrink y flex-basis." },
+            93: { unit: "UD4 · Flexbox/Grid", q: "¿Qué tipo de maquetación permite CSS Grid especialmente? (UD4-31)", options: ["Únicamente organización en una fila.", "Edición del contenido HTML.", "Solo creación de animaciones.", "Organización bidimensional por filas y columnas."], correct: 3, explanation: "Grid permite controlar filas y columnas de forma simultánea." },
+            94: { unit: "UD4 · Flexbox/Grid", q: "¿Qué declaración activa Grid en un contenedor? (UD4-32)", options: ["flex-direction: grid;", "display: grid;", "position: grid;", "grid-column: enable;"], correct: 1, explanation: "Convierte el contenedor en una cuadrícula bidimensional." },
+            95: { unit: "UD4 · Flexbox/Grid", q: "¿Qué define grid-template-columns? (UD4-33)", options: ["El orden DOM de los hijos.", "La cantidad y tamaño de pistas de columna.", "El número de enlaces de la página.", "Los colores de las columnas."], correct: 1, explanation: "Configura el número y anchura de las columnas de la rejilla." },
+            96: { unit: "UD4 · Flexbox/Grid", q: "¿Qué define grid-template-rows? (UD4-34)", options: ["La cantidad y tamaño de las filas.", "La orientación del texto.", "Los márgenes externos de la página.", "La posición del cursor."], correct: 0, explanation: "Configura el número y altura de las filas de la rejilla." },
+            97: { unit: "UD4 · Flexbox/Grid", q: "¿Qué crea grid-template-columns: 1fr 1fr 1fr? (UD4-36)", options: ["Tres filas con ancho variable.", "Tres columnas flexibles iguales.", "Cuatro columnas por defecto.", "Una columna de tres filas."], correct: 1, explanation: "Reparte el espacio disponible en tres columnas iguales de 1/3 cada una." },
+            98: { unit: "UD4 · Flexbox/Grid", q: "¿Cómo se distribuye el espacio flexible en grid-template-columns: 2fr 1fr? (UD4-37)", options: ["En proporción 2 a 1 entre esas columnas.", "En dos columnas de 2px y 1px.", "La segunda columna siempre es el doble.", "En dos filas de igual tamaño."], correct: 0, explanation: "La primera columna recibe 2/3 del espacio libre y la segunda 1/3." },
+            99: { unit: "UD4 · Flexbox/Grid", q: "¿Qué equivale a grid-template-columns: repeat(4, 1fr)? (UD4-39)", options: ["grid-template-columns: auto-fill 4;", "grid-template-columns: 1fr 1fr 1fr 1fr;", "grid-template-rows: 4fr;", "grid-template-columns: 4px;"], correct: 1, explanation: "repeat() simplifica la repetición de pistas idénticas." },
+            100: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad permite ubicar un item entre líneas de columnas? (UD4-41)", options: ["flex-grow", "align-items", "font-weight", "grid-column"], correct: 3, explanation: "Indica las líneas de inicio y fin de columna (ej. grid-column: 1 / 3)." },
+            101: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad permite ubicar un item entre líneas de filas? (UD4-42)", options: ["grid-row", "flex-shrink", "justify-content", "margin-top"], correct: 0, explanation: "Indica las líneas de inicio y fin de fila." },
+            102: { unit: "UD4 · Flexbox/Grid", q: "¿Para qué sirve grid-template-areas? (UD4-46)", options: ["Para describir regiones de la cuadrícula mediante nombres.", "Para convertir los links en botones.", "Para cambiar el color de fondo automáticamente.", "Para fijar el viewport del navegador."], correct: 0, explanation: "Permite dibujar visualmente el mapa de áreas del layout con texto." },
+            103: { unit: "UD4 · Flexbox/Grid", q: "¿Qué propiedad asigna un elemento a un área nombrada? (UD4-47)", options: ["grid-name", "grid-area", "justify-area", "flex-area"], correct: 1, explanation: "Asocia el elemento HTML con el nombre definido en grid-template-areas." },
+            104: { unit: "UD4 · Flexbox/Grid", q: "¿Qué define minmax(250px, 1fr) para una columna? (UD4-52)", options: ["Una altura de 250px obligatoria.", "Un espacio entre celdas de 250px.", "Un tamaño mínimo de 250px y un máximo flexible de 1fr.", "Un máximo fijo de 250px y un mínimo de 1px."], correct: 2, explanation: "Garantiza un ancho mínimo de 250px y permite crecer hasta 1fr." },
+            105: { unit: "UD4 · Flexbox/Grid", q: "¿Qué hace auto-fit cuando quedan columnas de la repetición automática sin contenido? (UD4-53)", options: ["Obliga a reservar siempre todas las pistas vacías.", "Puede colapsar las pistas vacías y ampliar las ocupadas.", "Transforma las pistas en flex items.", "Desactiva Grid en pantallas pequeñas."], correct: 1, explanation: "Colapsa las columnas vacías para que las tarjetas existentes llenen todo el ancho." },
+            106: { unit: "UD4 · Flexbox/Grid", q: "¿Qué hace auto-fill con las pistas vacías que caben en el contenedor? (UD4-54)", options: ["Mantiene sus espacios reservados en la cuadrícula.", "Las colapsa siempre de modo obligatorio.", "Convierte las columnas en filas.", "Elimina el contenedor."], correct: 0, explanation: "Conserva las pistas vacías ocupando su espacio en la rejilla." },
+
+            // UD6 (107..132)
+            107: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál es la finalidad principal de XML? (UD6-01)", options: ["Comprimir archivos multimedia", "Describir, almacenar e intercambiar datos estructurados", "Ejecutar instrucciones del navegador", "Aplicar estilos visuales a una web"], correct: 1, explanation: "XML es un estándar diseñado para estructurar, almacenar e intercambiar datos." },
+            108: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué significan las siglas XML? (UD6-02)", options: ["eXtended Media Language", "eXtensible Markup Language", "eXecutable Markup Logic", "eXternal Module Library"], correct: 1, explanation: "Lenguaje de Marcado Extensible." },
+            109: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué caracteriza especialmente las etiquetas de XML? (UD6-03)", options: ["Solo pueden ser etiquetas HTML", "Deben escribirse siempre en mayúsculas", "Se definen según las necesidades de la información", "No admiten etiquetas anidadas"], correct: 2, explanation: "Al ser un metalenguaje, cada proyecto crea sus propias etiquetas descriptivas." },
+            110: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál de los siguientes fragmentos está bien anidado? (UD6-04)", options: ["<a><b></a>", "<a><b></a></b>", "<a><b></b>", "<a><b></b></a>"], correct: 3, explanation: "La etiqueta interna <b> se cierra antes que la externa <a>." },
+            111: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué ocurre si un XML utiliza <Cliente> para abrir y </cliente> para cerrar? (UD6-05)", options: ["Es válido porque ignora mayúsculas", "No está bien formado: distingue mayúsculas y minúsculas", "Solo cambia la presentación", "El navegador corrige obligatoriamente el nombre"], correct: 1, explanation: "XML es estrictamente sensible a mayúsculas y minúsculas (case-sensitive)." },
+            112: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué requisito debe cumplir un documento XML respecto a su elemento raíz? (UD6-06)", options: ["No incluir elementos hijos", "Incluir al menos dos raíces", "Utilizar obligatoriamente <html> como raíz", "Tener un único elemento raíz"], correct: 3, explanation: "Todo documento XML debe poseer un único nodo raíz que contenga al resto." },
+            113: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál de los siguientes fragmentos representa un elemento XML vacío correctamente cerrado? (UD6-07)", options: ["<item>", "<item></otro>", "<item/>", "</item>"], correct: 2, explanation: "Los elementos sin contenido deben autocerrarse con <item/> o <item></item>." },
+            114: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál es la función de la declaración <?xml version=\"1.0\" encoding=\"UTF-8\"?>? (UD6-08)", options: ["Indicar la versión de XML y la codificación usada", "Activar el procesamiento de JSON", "Declarar una clave primaria", "Definir el estilo de la página"], correct: 0, explanation: "El prólogo XML especifica la versión del estándar y la codificación de caracteres." },
+            115: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué afirmación distingue mejor XML de HTML según el tema? (UD6-11)", options: ["XML ejecuta JavaScript y HTML no", "HTML está orientado a estructurar contenido web y XML a describir datos", "HTML describe cualquier dato y XML solo imágenes", "Ambos obligan a usar las mismas etiquetas predefinidas"], correct: 1, explanation: "HTML estructura páginas web; XML describe datos estructurados." },
+            116: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué ventaja se atribuye a JSON en el documento? (UD6-12)", options: ["Siempre valida mediante XSD", "Es más ligero y se integra fácilmente con JavaScript", "Es obligatorio para FacturaE", "Sus etiquetas son personalizables"], correct: 1, explanation: "JSON tiene menor verbosidad y mapea directamente con objetos JavaScript." },
+            117: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál es la relación entre XML y JSON expuesta en el tema? (UD6-13)", options: ["Los dos son lenguajes de hojas de estilo", "JSON ha eliminado cualquier uso de XML", "XML solo existe dentro de JSON", "Son alternativas que conviven según las necesidades"], correct: 3, explanation: "JSON domina en APIs ligeras y XML en entornos documentales y regulados." },
+            118: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué tecnología citada en el tema utiliza un lenguaje basado en XML para gráficos vectoriales? (UD6-15)", options: ["SVG", "MP3", "JPEG", "PNG"], correct: 0, explanation: "SVG (Scalable Vector Graphics) define gráficos vectoriales usando sintaxis XML." },
+            119: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué representa el caso de FacturaE presentado en el tema? (UD6-17)", options: ["Una hoja de cálculo de gastos personales", "Un ejemplo de facturación electrónica estructurada en XML", "Una biblioteca de JavaScript", "Una herramienta para diseñar CSS"], correct: 1, explanation: "Estándar oficial de facturación electrónica en España basado en XML." },
+            120: { unit: "UD6 · XML/DTD/XSD", q: "¿Con qué tecnología se validan las reglas estructurales del ejemplo FacturaE? (UD6-20)", options: ["SVG", "CSS Grid", "XSD", "JavaScript DOM"], correct: 2, explanation: "Los esquemas XSD garantizan que cada factura cumpla los tipos y campos exigidos." },
+            121: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué significa que un documento XML esté bien formado? (UD6-26)", options: ["Que cumple las reglas básicas de sintaxis XML", "Que supera todas las reglas de negocio", "Que tiene obligatoriamente números y fechas", "Que siempre utiliza XSD"], correct: 0, explanation: "Significa que respeta cierre de etiquetas, anidamiento, raíz única y comillas." },
+            122: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué significa que un XML sea válido respecto a un esquema? (UD6-27)", options: ["Que no contiene atributos", "Que pesa menos de 1 MB", "Que se ve correctamente en pantalla", "Que cumple además las reglas establecidas por su DTD o XSD"], correct: 3, explanation: "Un documento válido debe estar bien formado y respetar el contrato de su DTD o XSD." },
+            123: { unit: "UD6 · XML/DTD/XSD", q: "¿Puede un documento estar bien formado y no ser válido frente a su XSD? (UD6-28)", options: ["No, porque todo XML incluye un XSD", "No, ambos términos son sinónimos", "Sí, puede tener sintaxis correcta y estructura incompatible con el esquema", "Sí, pero solo si contiene JSON"], correct: 2, explanation: "Puede tener sintaxis perfecta pero incumplir un tipo de dato o elemento obligatorio del esquema." },
+            124: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué significan las siglas DTD? (UD6-29)", options: ["Digital Text Database", "Data Transfer Design", "Document Type Definition", "Document Table Display"], correct: 2, explanation: "Definición de Tipo de Documento." },
+            125: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué significan las siglas XSD? (UD6-30)", options: ["XML Syntax Driver", "XML Style Document", "eXternal Structure Data", "XML Schema Definition"], correct: 3, explanation: "Definición de Esquema XML." },
+            126: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué característica de DTD destaca el tema? (UD6-31)", options: ["Solo valida archivos JSON", "Está escrito íntegramente en sintaxis XML", "Su sintaxis no es XML y su tipado es limitado", "Permite todos los tipos de fecha de XSD"], correct: 2, explanation: "DTD hereda sintaxis de SGML y carece de tipos de datos fuertes como fechas o rangos." },
+            127: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué ventaja fundamental ofrece XSD respecto a DTD? (UD6-32)", options: ["Permite tipos de datos y restricciones más precisos", "Impide definir campos numéricos", "Solo permite texto genérico", "No necesita estructura"], correct: 0, explanation: "XSD soporta enteros, decimales, fechas, patrones regex y cardinalidad exacta." },
+            128: { unit: "UD6 · XML/DTD/XSD", q: "¿En qué lenguaje está escrito un esquema XSD? (UD6-33)", options: ["En JSON exclusivamente", "En Java exclusivamente", "En CSS", "En XML"], correct: 3, explanation: "XSD utiliza sintaxis XML estándar." },
+            129: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál es un ejemplo de regla que puede expresar XSD? (UD6-34)", options: ["Que la edad sea un entero válido", "El volumen del altavoz", "El movimiento del ratón", "El color del menú de una web"], correct: 0, explanation: "Mediante tipos integrados como xs:integer o xs:positiveInteger." },
+            130: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué puede exigir un esquema respecto a los elementos de un XML? (UD6-37)", options: ["El tamaño del monitor", "Solo su color de fondo", "Qué elementos son obligatorios y cuántas veces pueden repetirse", "Qué ratón emplea el usuario"], correct: 2, explanation: "Define la cardinalidad (minOccurs/maxOccurs en XSD; ?, *, + en DTD)." },
+            131: { unit: "UD6 · XML/DTD/XSD", q: "¿Cuál es el objetivo común de DTD y XSD? (UD6-41)", options: ["Generar animaciones CSS", "Dibujar páginas web", "Reproducir vídeo", "Validar documentos XML conforme a reglas definidas"], correct: 3, explanation: "Ambos sirven como gramática de validación estructural para documentos XML." },
+            132: { unit: "UD6 · XML/DTD/XSD", q: "¿Qué diferencia práctica existe entre verificar la sintaxis y validar contra XSD? (UD6-49)", options: ["La primera revisa el formato XML; la segunda comprueba además el contrato de datos", "La primera siempre comprueba el IBAN", "La segunda solo cambia los colores", "No hay ninguna diferencia"], correct: 0, explanation: "Sintaxis = buena formación; XSD = cumplimiento de tipos, estructura y restricciones acordadas." }
+        };
+
+        /**
+         * DISTRIBUCIÓN DE LOS 9 TESTS DE 15 PREGUNTAS DE LA CRIBA OFICIAL (135 huecos cubriendo las 132 preguntas mezclando todos los temas)
+         */
+        const CRIBA_DISTRIBUTIONS = [
+            [1, 6, 15, 24, 33, 38, 47, 56, 65, 74, 80, 89, 98, 107, 119],
+            [2, 7, 16, 25, 34, 39, 48, 57, 66, 75, 81, 90, 99, 108, 120],
+            [3, 8, 17, 26, 35, 40, 49, 58, 67, 76, 82, 91, 100, 109, 121],
+            [4, 9, 18, 27, 36, 41, 50, 59, 68, 77, 83, 92, 101, 110, 122],
+            [5, 10, 19, 28, 37, 42, 51, 60, 69, 78, 84, 93, 102, 111, 123],
+            [11, 20, 29, 43, 52, 61, 70, 79, 85, 94, 103, 112, 124, 129, 131],
+            [12, 21, 30, 44, 53, 62, 71, 86, 95, 104, 113, 117, 125, 130, 132],
+            [13, 22, 31, 45, 54, 63, 72, 87, 96, 105, 114, 118, 126, 128, 1],
+            [14, 23, 32, 46, 55, 64, 73, 88, 97, 106, 115, 116, 127, 6, 107]
+        ];
+
+        /**
+         * 5 TESTS CON LAS PREGUNTAS MÁS IMPORTANTES DE LOS APUNTES DE TODAS LAS UNIDADES (15 PREGUNTAS C/U)
+         */
+        const IMPORTANT_TESTS = {
+            10: {
+                id: 10,
+                category: "Imprescindibles · Test 1",
+                title: "Esenciales I: Pilares Web, Semántica y Box Model",
+                questions: [
+                    { unit: "Unidad 1", q: "¿Cuáles son los tres pilares fundamentales que componen un entorno de desarrollo web moderno según los apuntes?", options: ["Apache, MySQL y PHP.", "Node.js, Git y Visual Studio Code (VS Code).", "HTML, CSS y XML.", "Live Server, Prettier y W3C Validator."], correct: 1, explanation: "Node.js, Git y VS Code forman la base del flujo profesional de desarrollo web." },
+                    { unit: "Unidad 1", q: "¿Qué diferencia esencial existe entre HTML, CSS, XML, DTD y XSD?", options: ["HTML estructura web; CSS da presentación visual; XML describe datos estructurados; DTD y XSD validan reglas y restricciones de XML.", "HTML ejecuta bucles; CSS crea bases de datos; XML estiliza textos.", "Todos son lenguajes de programación compilados.", "DTD y XSD sirven para dar color a páginas HTML."], correct: 0, explanation: "Cada tecnología cumple una responsabilidad separada y complementaria en el módulo." },
+                    { unit: "Unidad 1", q: "Una página web se visualiza bien en el navegador. ¿Por qué sigue siendo imprescindible validarla con W3C / HTMLHint?", options: ["Porque los navegadores aplican recuperación de errores visualmente, ocultando fallos graves de accesibilidad, SEO y compatibilidad.", "Porque sin validar no se puede guardar el archivo.", "Porque Google bloquea todas las webs sin sello W3C.", "Porque Prettier borra el código no validado."], correct: 0, explanation: "La tolerancia visual del navegador enmascara errores estructurales del DOM." },
+                    { unit: "Unidad 2", q: "¿Cuál es la diferencia semántica entre <main>, <article>, <section> y <aside>?", options: ["<main> es el contenido único principal; <article> es independiente y autocontenido; <section> agrupa por temática; <aside> es contenido complementario.", "Son todas idénticas a <div>.", "<article> solo sirve para periódicos en papel.", "<aside> es obligatorio en todas las páginas."], correct: 0, explanation: "Usar la etiqueta semántica exacta mejora accesibilidad (lectores de pantalla) y SEO." },
+                    { unit: "Unidad 2", q: "¿Cuál es la diferencia entre los métodos GET y POST en un formulario HTML5?", options: ["GET envía parámetros visibles en la URL; POST los envía en el cuerpo de la petición HTTP (y requiere HTTPS para ir cifrado).", "POST cifra automáticamente los datos sin necesidad de HTTPS.", "GET permite subir archivos binarios y POST no.", "POST muestra las contraseñas en la barra de direcciones."], correct: 0, explanation: "Nunca debe usarse GET para contraseñas ni confundir POST con cifrado TLS/HTTPS." },
+                    { unit: "Unidad 2", q: "¿Por qué la validación nativa de formularios HTML5 (required, type=\"email\", pattern) NO sustituye a la validación en el servidor?", options: ["Porque el usuario puede manipular el DOM o enviar peticiones HTTP directas saltándose el navegador.", "Porque HTML5 no valida correos electrónicos.", "Porque solo funciona en Firefox.", "Porque borra los datos al enviar."], correct: 0, explanation: "La validación cliente mejora la UX; la validación servidor garantiza la seguridad." },
+                    { unit: "Unidad 3", q: "¿Cuál es la jerarquía correcta de especificidad en CSS3 (de mayor a menor)?", options: ["Estilos en línea > #id > .clase / [atributo] / :pseudoclase > etiqueta > *.", "etiqueta > .clase > #id > inline.", "* > #id > .clase > etiqueta.", "Todas tienen exactamente el mismo peso."], correct: 0, explanation: "Comprender la especificidad evita el uso abusivo de !important." },
+                    { unit: "Unidad 3", q: "¿Qué ventaja fundamental aporta '* { box-sizing: border-box; }'?", options: ["Hace que width y height incluyan padding y border, evitando que las cajas crezcan por encima de lo declarado.", "Elimina los márgenes externos.", "Convierte todas las cajas en inline.", "Aplica Flexbox automáticamente."], correct: 0, explanation: "Es la regla base imprescindible en cualquier hoja de estilos moderna." },
+                    { unit: "Unidad 3", q: "¿En qué consiste la estrategia Mobile-First en diseño responsivo?", options: ["Escribir primero los estilos base para pantallas móviles y añadir mejoras progresivas para pantallas mayores mediante @media (min-width: ...).", "Diseñar primero en escritorio y ocultar bloques en móvil.", "Crear dos dominios separados (m.web.com).", "Eliminar las unidades relativas."], correct: 0, explanation: "Produce CSS más limpio, ligero y centrado en el contenido esencial." },
+                    { unit: "Unidad 4", q: "¿Qué diferencia fundamental existe entre Flexbox y CSS Grid?", options: ["Flexbox distribuye elementos en una dimensión (fila o columna); CSS Grid organiza layouts bidimensionales (filas y columnas simultáneamente).", "Flexbox es antiguo y está obsoleto.", "Grid no soporta diseño responsivo.", "Flexbox solo sirve para imágenes."], correct: 0, explanation: "Grid estructura el esqueleto global y Flexbox alinea los componentes internos." },
+                    { unit: "Unidad 4", q: "¿Qué patrón de CSS Grid crea una galería responsiva de tarjetas sin necesidad de media queries?", options: ["grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));", "grid-template-rows: 1fr 1fr;", "display: flex; flex-wrap: nowrap;", "position: absolute; width: 100%;"], correct: 0, explanation: "Adapta automáticamente el número de columnas según el espacio disponible." },
+                    { unit: "Unidad 5", q: "¿Qué dos propiedades CSS ofrecen el máximo rendimiento (60 fps) al animarse porque las acelera la GPU sin provocar Reflow?", options: ["transform y opacity", "width y height", "margin y padding", "top y left"], correct: 0, explanation: "Evitan recalcular la geometría de toda la página en cada fotograma." },
+                    { unit: "Unidad 6", q: "¿Qué diferencia existe entre un XML 'bien formado' y un XML 'válido'?", options: ["Bien formado cumple las reglas sintácticas de XML; válido cumple además las reglas de estructura y tipos de su DTD o XSD.", "Son sinónimos exactos.", "Válido significa que se ve bonito en el navegador.", "Bien formado solo aplica a archivos JSON."], correct: 0, explanation: "Un XML puede estar bien formado sintácticamente pero ser inválido frente a su esquema." },
+                    { unit: "Unidad 6", q: "¿Por qué los estándares reales como FacturaE y SWIFT utilizan XSD en lugar de DTD?", options: ["Porque XSD está escrito en XML y permite tipos de datos estrictos (fechas, decimales, patrones regex) y restricciones avanzadas.", "Porque DTD no existe.", "Porque XSD es un lenguaje de programación.", "Porque DTD solo valida archivos CSS."], correct: 0, explanation: "XSD actúa como contrato técnico riguroso entre sistemas empresariales y bancarios." },
+                    { unit: "Unidad 7", q: "¿Qué función cumplen XPath y XSLT dentro de los Sistemas de Gestión de Información?", options: ["XPath selecciona nodos concretos dentro de un árbol XML y XSLT transforma documentos XML en HTML, texto u otros esquemas XML.", "Ambos sirven para dar estilos CSS.", "XPath valida contraseñas y XSLT comprime vídeos.", "Sustituyen a los sistemas ERP."], correct: 0, explanation: "Son las herramientas clave para consultar y transformar datos XML entre sistemas." }
+                ]
+            },
+            11: {
+                id: 11,
+                category: "Imprescindibles · Test 2",
+                title: "Esenciales II: Git, Accesibilidad, Formularios y Cascada",
+                questions: [
+                    { unit: "Unidad 1", q: "¿Qué flujo de comandos Git representa el ciclo básico para registrar y subir cambios a GitHub?", options: ["git add . → git commit -m \"mensaje\" → git push", "git push → git init → git status", "npm install → git pull → git clone", "git branch → git delete → git save"], correct: 0, explanation: "Prepara cambios en staging, crea la instantánea local con mensaje y sincroniza con el remoto." },
+                    { unit: "Unidad 1", q: "¿Qué estructura HTML genera la abreviatura Emmet 'nav>ul>li*3>a'?", options: ["Una etiqueta <nav> que contiene una lista <ul> con 3 elementos <li> y un enlace <a> dentro de cada uno.", "Tres barras <nav> separadas.", "Un error de sintaxis.", "Tres enlaces fuera de la lista."], correct: 0, explanation: "Emmet acelera la escritura de jerarquías HTML limpias y sin errores de cierre." },
+                    { unit: "Unidad 2", q: "¿Qué cuatro elementos son imprescindibles dentro de <head> en todo documento HTML5 profesional?", options: ["<meta charset=\"UTF-8\">, <meta name=\"viewport\" ...>, <title> y <link rel=\"stylesheet\" ...>.", "<h1>, <p>, <img> y <footer>.", "<header>, <nav>, <main> y <aside>.", "<form>, <input>, <label> y <button>."], correct: 0, explanation: "Configuran codificación, adaptación móvil, título de pestaña y hoja de estilos." },
+                    { unit: "Unidad 2", q: "¿Cómo debe gestionarse el atributo 'alt' en imágenes informativas frente a imágenes puramente decorativas?", options: ["Describir el contenido/función en las informativas y usar alt=\"\" vacío en las decorativas (nunca omitir el atributo).", "Omitir siempre el atributo alt.", "Escribir alt=\"foto\" en todas.", "Usar title en lugar de alt."], correct: 0, explanation: "Permite a los lectores de pantalla leer lo relevante e ignorar adornos visuales." },
+                    { unit: "Unidad 2", q: "¿Qué elementos HTML5 permiten ofrecer múltiples formatos de vídeo y subtítulos sincronizados de forma nativa?", options: ["<video> con varios <source> (MP4/WebM) y <track kind=\"subtitles\" src=\"...vtt\">.", "<canvas> con <img src=\"video.mp4\">.", "<embed> con Flash Player.", "<iframe> con archivos .txt."], correct: 0, explanation: "Garantiza compatibilidad entre navegadores y accesibilidad auditiva." },
+                    { unit: "Unidad 2", q: "¿Qué diferencia hay entre los atributos booleanos 'disabled' y 'readonly' en un campo de formulario?", options: ["disabled impide editar/enfocar el campo y NO envía su valor; readonly impide editarlo pero permite enfocarlo y SÍ envía su valor.", "Son exactamente iguales.", "readonly borra el campo.", "disabled lo hace obligatorio."], correct: 0, explanation: "Detalle clave en el procesamiento de formularios en el servidor." },
+                    { unit: "Unidad 3", q: "¿Qué diferencia existe entre las unidades relativas 'em' y 'rem'?", options: ["rem se calcula siempre respecto al font-size de <html>; em se calcula respecto al font-size del elemento padre/actual (acumulándose al anidar).", "em es fija y rem es un porcentaje.", "rem solo funciona en bordes.", "No hay diferencia."], correct: 0, explanation: "rem garantiza escalabilidad predecible en toda la interfaz." },
+                    { unit: "Unidad 3", q: "¿Cómo se declaran y consumen las Variables CSS (Custom Properties) para mantener sistemas de diseño coherentes?", options: ["Se declaran en :root { --color-primario: #2563eb; } y se usan con var(--color-primario).", "Se declaran con $color y se usan con @color.", "Se escriben en el HTML.", "Requieren instalar Sass."], correct: 0, explanation: "Permiten centralizar colores, espaciados y alternar modo oscuro fácilmente." },
+                    { unit: "Unidad 3", q: "¿Qué diferencia fundamental distingue a Bootstrap de Tailwind CSS?", options: ["Bootstrap se basa en componentes predefinidos y rejilla de 12 columnas; Tailwind aplica un enfoque utility-first con clases atómicas en HTML.", "Bootstrap es un lenguaje de backend.", "Tailwind no usa CSS.", "Ambos son editores de texto."], correct: 0, explanation: "Cada framework responde a una filosofía distinta de productividad frontend." },
+                    { unit: "Unidad 4", q: "En Flexbox, ¿qué ocurre con los ejes cuando cambias 'flex-direction: column;'?", options: ["El eje principal pasa a ser vertical (justify-content actúa en vertical) y el eje secundario pasa a ser horizontal (align-items actúa en horizontal).", "No cambia nada.", "justify-content deja de funcionar.", "Se activa CSS Grid."], correct: 0, explanation: "justify-content siempre sigue al eje principal y align-items al eje secundario." },
+                    { unit: "Unidad 4", q: "¿Qué significan los tres valores en 'flex: 0 0 220px;' aplicado a una barra lateral?", options: ["No crece (grow: 0), no se encoge (shrink: 0) y mantiene un tamaño base fijo de 220px (basis: 220px).", "Crece 220px cada segundo.", "Se oculta en móviles.", "Ocupa 220 filas."], correct: 0, explanation: "Patrón clásico para sidebars de ancho fijo junto a un contenido principal con flex: 1." },
+                    { unit: "Unidad 5", q: "¿Cómo se respeta la accesibilidad de usuarios con sensibilidad vestibular en animaciones y transiciones CSS?", options: ["Usando la media query @media (prefers-reduced-motion: reduce) para desactivar o suavizar movimientos.", "Eliminando todos los colores.", "Usando solo GIFs animados.", "Aumentando la velocidad de animación."], correct: 0, explanation: "Adapta automáticamente la experiencia a la configuración del sistema operativo." },
+                    { unit: "Unidad 6", q: "En una DTD, ¿qué indican los símbolos ',', '|', '?', '*' y '+'?", options: ["',' = secuencia ordenada; '|' = elección exclusiva; '?' = 0 o 1; '*' = 0 o más; '+' = 1 o más.", "Son operadores aritméticos.", "Definen colores CSS.", "Indican tipos de fecha."], correct: 0, explanation: "Constituyen la gramática básica de composición y cardinalidad en DTD." },
+                    { unit: "Unidad 6", q: "¿Cuál es la relación actual entre XML y JSON en el desarrollo de software?", options: ["Conviven: JSON es más ligero e ideal para APIs web y JS; XML es insustituible en documentos (.docx, SVG) y sectores regulados con contratos XSD (FacturaE, SWIFT).", "JSON ha eliminado por completo a XML.", "XML solo sirve para páginas web.", "JSON se valida con DTD."], correct: 0, explanation: "La elección depende de si prima la ligereza o la validación formal estricta." },
+                    { unit: "Unidad 7", q: "¿Qué papel desempeñan ERP, CRM y feeds RSS/Atom en los Sistemas de Gestión de Información?", options: ["ERP integra recursos empresariales; CRM gestiona clientes; RSS/Atom distribuyen actualizaciones estructuradas en XML.", "Todos son navegadores web.", "RSS es una base de datos relacional.", "CRM sirve para escribir código CSS."], correct: 0, explanation: "Conectan la estructuración de datos con los procesos operativos de la organización." }
+                ]
+            },
+            12: {
+                id: 12,
+                category: "Imprescindibles · Test 3",
+                title: "Esenciales III: Maquetación Avanzada y Animaciones",
+                questions: [
+                    { unit: "Unidad 1", q: "¿Qué diferencia hay entre abrir un archivo HTML con protocolo file:// y hacerlo con Live Server (http://127.0.0.1:5500)?", options: ["Live Server simula un servidor HTTP real, evita restricciones CORS y recarga automáticamente al guardar.", "Con file:// no se ve el texto.", "Live Server valida DTD automáticamente.", "No hay ninguna diferencia."], correct: 0, explanation: "Reproduce fielmente el entorno real de producción." },
+                    { unit: "Unidad 2", q: "¿Qué atributo de seguridad debe acompañarse siempre cuando un enlace externo usa target=\"_blank\"?", options: ["rel=\"noopener noreferrer\"", "rel=\"stylesheet\"", "type=\"secure\"", "hreflang=\"es\""], correct: 0, explanation: "Protege frente a tabnabbing y mejora el rendimiento." },
+                    { unit: "Unidad 2", q: "¿Qué elementos HTML5 se consideran elementos vacíos (sin etiqueta de cierre ni contenido interior)?", options: ["<img>, <br>, <meta>, <link>, <input>", "<div>, <span>, <p>", "<section>, <article>, <nav>", "<form>, <fieldset>, <label>"], correct: 0, explanation: "No pueden contener nodos hijos." },
+                    { unit: "Unidad 3", q: "¿Qué diferencia práctica existe entre 'position: relative', 'position: absolute', 'position: fixed' y 'position: sticky'?", options: ["relative conserva su hueco; absolute se referencia al ancestro posicionado; fixed al viewport; sticky se fija al hacer scroll al alcanzar un umbral.", "Todos sacan el elemento del flujo.", "sticky no funciona con scroll.", "fixed se mueve con el texto."], correct: 0, explanation: "Dominar estos 4 posicionamientos resuelve cabeceras, badges y modales." },
+                    { unit: "Unidad 3", q: "¿Qué contraste mínimo exige la pauta de accesibilidad WCAG AA para texto normal?", options: ["Al menos 4.5:1 respecto al fondo.", "1.5:1.", "Exactamente 10:1.", "No existe mínimo."], correct: 0, explanation: "Garantiza legibilidad para todas las personas." },
+                    { unit: "Unidad 3", q: "¿Qué regla CSS evita que las imágenes desborden su contenedor en pantallas móviles?", options: ["img { max-width: 100%; height: auto; }", "img { width: 1000px; }", "img { display: inline; }", "img { position: fixed; }"], correct: 0, explanation: "Escala proporcionalmente la imagen sin deformarla." },
+                    { unit: "Unidad 4", q: "¿Qué riesgo de accesibilidad conlleva reordenar visualmente elementos mediante la propiedad 'order' en Flexbox o Grid?", options: ["Altera el orden visual pero NO el orden del DOM, provocando saltos incoherentes al navegar con teclado (Tab) o lector de pantalla.", "Borra los elementos del HTML.", "Desactiva los enlaces.", "Rompe las media queries."], correct: 0, explanation: "El orden visual debe ser coherente con el orden lógico del código." },
+                    { unit: "Unidad 4", q: "¿Para qué sirve 'grid-template-areas' junto con 'grid-area'?", options: ["Permite definir visualmente las zonas de una cuadrícula con nombres legibles y reorganizarlas fácilmente en móviles con una media query.", "Para crear animaciones 3D.", "Para validar formularios.", "Para cambiar tipografías."], correct: 0, explanation: "Hace que el código de maquetación sea autodescriptivo." },
+                    { unit: "Unidad 4", q: "¿Qué diferencia hay entre 'auto-fit' y 'auto-fill' en una rejilla Grid con repeat()?", options: ["auto-fit colapsa a 0px las pistas vacías expandiendo las ocupadas; auto-fill conserva el espacio reservado de las pistas vacías.", "Son idénticos.", "auto-fill solo funciona en vertical.", "auto-fit borra el contenido."], correct: 0, explanation: "La diferencia se aprecia cuando hay pocos elementos y sobra ancho en la fila." },
+                    { unit: "Unidad 5", q: "¿Cuál es la diferencia esencial entre 'transition' y '@keyframes' (animation)?", options: ["transition interpola un cambio entre dos estados disparados (ej. :hover); @keyframes permite secuencias multipaso y bucles automáticos.", "transition no usa tiempos.", "@keyframes solo cambia colores.", "No existe diferencia."], correct: 0, explanation: "Se eligen según si el movimiento es reactivo a un estado o una secuencia continua." },
+                    { unit: "Unidad 5", q: "¿Qué resumen diferencia a Animate.css de GSAP?", options: ["Animate.css simplifica aplicando efectos predefinidos mediante clases CSS; GSAP amplifica ofreciendo control total en JS, Timelines y ScrollTrigger.", "Animate.css es para bases de datos.", "GSAP es una hoja CSS sin JS.", "Ambos son editores XML."], correct: 0, explanation: "Mientras Animate.css simplifica, GSAP amplifica." },
+                    { unit: "Unidad 6", q: "¿Cuáles son las 5 reglas estrictas para que un documento XML esté 'bien formado'?", options: ["Un único elemento raíz, cierre obligatorio de todas las etiquetas, anidamiento correcto, distinción de mayúsculas/minúsculas y comillas en atributos.", "Tener CSS enlazado, usar minúsculas y llevar imágenes.", "Tener al menos dos raíces.", "No llevar prólogo XML."], correct: 0, explanation: "Cualquier incumplimiento provoca que el parser XML rechace el documento." },
+                    { unit: "Unidad 6", q: "En XSD, ¿qué diferencia hay entre los atributos 'default' y 'fixed' en un elemento?", options: ["default asigna un valor si el elemento viene vacío pero permite otros valores; fixed obliga a que el valor sea exactamente el indicado.", "Son idénticos.", "fixed borra el elemento.", "default solo aplica a fechas."], correct: 0, explanation: "Preguntas clásicas de examen sobre esquemas XSD." },
+                    { unit: "Unidad 6", q: "En expresiones regulares de XSD (<xs:pattern>), ¿qué significan '\\d{3}' y '[A-Z]+'?", options: ["Exactamente 3 dígitos numéricos y 1 o más letras mayúsculas de la A a la Z.", "3 letras y 1 número.", "Un comentario XML.", "Un color hexadecimal."], correct: 0, explanation: "Los patrones regex permiten validar códigos postales, matrículas o identificadores." },
+                    { unit: "Unidad 7", q: "¿Qué significa que la indexación en XPath comience en 1 (ej. //libro[1])?", options: ["Que [1] selecciona el primer nodo coincidente, a diferencia de los arrays de programación que empiezan en 0.", "Que ignora el primer libro.", "Que da error de sintaxis.", "Que selecciona todos los libros."], correct: 0, explanation: "Trampa muy habitual en preguntas tipo test de XPath." }
+                ]
+            },
+            13: {
+                id: 13,
+                category: "Imprescindibles · Test 4",
+                title: "Esenciales IV: Casos Prácticos, XML/XSD y Datos",
+                questions: [
+                    { unit: "Unidad 1", q: "¿Por qué las herramientas como VS Code, Emmet o Prettier no sustituyen el estudio de los estándares?", options: ["Porque aceleran la escritura y mejoran el formato, pero no garantizan que la semántica, estructura o reglas de negocio sean correctas.", "Porque generan errores aleatorios.", "Porque no soportan HTML5.", "Porque están prohibidas en producción."], correct: 0, explanation: "El criterio técnico pertenece al desarrollador." },
+                    { unit: "Unidad 2", q: "¿Por qué es FALSO el mito «Da igual la etiqueta HTML si visualmente se ve igual con CSS»?", options: ["Porque los lectores de pantalla, motores de búsqueda (SEO) y navegadores dependen de la semántica real de las etiquetas para interpretar la jerarquía.", "Porque <div> no acepta colores.", "Porque CSS solo funciona con <section>.", "Porque el navegador borra los <div>."], correct: 0, explanation: "La semántica es la base de la accesibilidad y el posicionamiento." },
+                    { unit: "Unidad 2", q: "¿Qué diferencia hay entre <canvas> y <svg> en HTML5?", options: ["<svg> es vectorial basado en nodos XML escalables y accesibles; <canvas> es un lienzo de mapa de bits dibujado por JavaScript.", "<canvas> es vectorial y <svg> es audio.", "<svg> requiere Flash.", "Son idénticos."], correct: 0, explanation: "SVG mantiene elementos en el DOM manipulables por CSS y lectores de pantalla." },
+                    { unit: "Unidad 2", q: "¿Qué atributo en <form> es obligatorio cuando se incluye un <input type=\"file\"> para subir archivos?", options: ["enctype=\"multipart/form-data\" junto con method=\"POST\".", "enctype=\"text/plain\" con GET.", "upload=\"true\".", "file=\"yes\"."], correct: 0, explanation: "Permite codificar y transmitir datos binarios al servidor." },
+                    { unit: "Unidad 3", q: "¿Qué diferencia existe entre 'display: none' y 'visibility: hidden'?", options: ["display: none retira el elemento del flujo sin ocupar espacio; visibility: hidden lo oculta visualmente pero conserva su espacio reservado.", "Son exactamente iguales.", "visibility: hidden elimina el nodo del DOM.", "display: none solo oculta el texto."], correct: 0, explanation: "Afecta directamente al cálculo del layout de los elementos vecinos." },
+                    { unit: "Unidad 3", q: "¿Qué orden siguen los valores en 'margin: 10px 20px 30px 40px;'?", options: ["Top (arriba), Right (derecha), Bottom (abajo), Left (izquierda) — sentido horario.", "Left, Right, Top, Bottom.", "Top, Bottom, Left, Right.", "Right, Left, Top, Bottom."], correct: 0, explanation: "Regla nemotécnica TRouBLe (Top, Right, Bottom, Left)." },
+                    { unit: "Unidad 4", q: "¿Cómo se centra perfectamente un elemento tanto horizontal como verticalmente con Flexbox?", options: ["display: flex; justify-content: center; align-items: center;", "display: flex; text-align: center;", "display: block; margin: auto;", "position: center;"], correct: 0, explanation: "Combina centrado en eje principal y eje secundario." },
+                    { unit: "Unidad 4", q: "¿Qué significa la unidad '1fr' en CSS Grid?", options: ["Una fracción del espacio libre disponible repartido entre las pistas flexibles.", "1 píxel físico.", "1% de la altura.", "1 rem."], correct: 0, explanation: "Permite crear columnas proporcionales sin cálculos complejos." },
+                    { unit: "Unidad 5", q: "¿Para qué sirve 'animation-fill-mode: forwards;' en una animación CSS?", options: ["Mantiene aplicados los estilos del último fotograma (100%) una vez finalizada la animación.", "Repite la animación infinitamente.", "Invierte el orden.", "Pausa la animación."], correct: 0, explanation: "Evita que el elemento regrese bruscamente a su estado inicial." },
+                    { unit: "Unidad 6", q: "¿Para qué sirve una sección <![CDATA[ ... ]]> dentro de un documento XML?", options: ["Para incluir texto o código que contenga caracteres '<' o '&' sin que el parser XML los interprete como marcas.", "Para comentar código.", "Para vincular una DTD.", "Para cifrar datos."], correct: 0, explanation: "Alternativa limpia al uso continuo de entidades &lt; y &amp;." },
+                    { unit: "Unidad 6", q: "Observa: '<!ELEMENT libro (titulo, (autor | editorial)+)>'. ¿Qué exige esta DTD?", options: ["Un <titulo> seguido de una o más apariciones de <autor> o <editorial>.", "Solo el título.", "Autor antes que título.", "Que libro esté vacío."], correct: 0, explanation: "Combina secuencia (,), elección (|) y cardinalidad 1 o más (+)." },
+                    { unit: "Unidad 6", q: "En XSD, ¿qué atributo hace obligatorio un atributo XML (<xs:attribute>)?", options: ["use=\"required\"", "minOccurs=\"1\"", "required=\"true\"", "use=\"fixed\""], correct: 0, explanation: "minOccurs/maxOccurs se usa en elementos; use=\"required\" en atributos." },
+                    { unit: "Unidad 7", q: "¿Qué diferencia principal existe entre un ERP y un CRM?", options: ["El ERP integra todos los recursos internos de la empresa (contabilidad, almacén, compras); el CRM gestiona las relaciones comerciales con clientes.", "Son lo mismo.", "El CRM es un lenguaje de marcas.", "El ERP solo sirve para enviar emails."], correct: 0, explanation: "Ambos intercambian información estructurada mediante XML/JSON." },
+                    { unit: "Unidad 7", q: "¿Cómo se anuncia en el <head> de una web HTML5 la existencia de un canal de sindicación RSS?", options: ["<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS\" href=\"/feed.xml\">", "<meta name=\"rss\">", "<rss href=\"feed.xml\">", "<a rel=\"rss\">"], correct: 0, explanation: "Permite el autodescubrimiento del feed por agregadores." },
+                    { unit: "Unidad 7", q: "¿Qué instrucciones XSLT permiten recorrer una lista de nodos XML y extraer el valor de cada campo?", options: ["<xsl:for-each select=\"...\"> y <xsl:value-of select=\"...\"/>", "<xsl:loop> y <xsl:print>", "<xsl:each> y <xsl:echo>", "<xsl:repeat> y <xsl:get>"], correct: 0, explanation: "Base fundamental para transformar datos XML en tablas o informes HTML." }
+                ]
+            },
+            14: {
+                id: 14,
+                category: "Imprescindibles · Test 5",
+                title: "Esenciales V: Simulacro Final de Alta Rentabilidad",
+                questions: [
+                    { unit: "Unidad 1", q: "¿Qué ocurre si un XML respeta toda la sintaxis XML pero coloca <autor> antes de <titulo> cuando su DTD exige <titulo> seguido de <autor>?", options: ["Está bien formado, pero NO es válido respecto a esa DTD.", "Está mal formado pero es válido.", "Es válido automáticamente.", "No es un archivo XML."], correct: 0, explanation: "Distinción fundamental entre buena formación sintáctica y validez frente a esquema." },
+                    { unit: "Unidad 1", q: "¿Qué extensión de VS Code realiza análisis estático (linting) en tiempo real para detectar errores HTML?", options: ["HTMLHint", "Prettier", "Live Server", "Emmet"], correct: 0, explanation: "Detecta etiquetas sin cerrar, ids duplicados o falta de atributos obligatorios." },
+                    { unit: "Unidad 2", q: "¿Qué hace la etiqueta <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">?", options: ["Ajusta el ancho lógico del navegador móvil al ancho real de la pantalla para que funcione el diseño responsivo.", "Define la codificación UTF-8.", "Enlaza hojas CSS.", "Traduce la página."], correct: 0, explanation: "Sin esta metaetiqueta los móviles simulan una pantalla de escritorio escalada." },
+                    { unit: "Unidad 2", q: "¿Qué etiqueta HTML5 vincula una leyenda visible (<figcaption>) con una imagen o diagrama (<figure>)?", options: ["<figure> envolviendo la imagen y <figcaption> con el texto descriptivo.", "<img> con <caption>.", "<aside> con <label>.", "<picture> con <title>."], correct: 0, explanation: "Asocia semánticamente el recurso visual con su pie de foto." },
+                    { unit: "Unidad 2", q: "¿Cómo se vincula correctamente una etiqueta <label> con un campo <input> para garantizar accesibilidad?", options: ["Haciendo coincidir el atributo 'for' del <label> con el atributo 'id' del <input>.", "Usando el mismo placeholder.", "Poniendo el mismo class.", "Usando el atributo name en ambos."], correct: 0, explanation: "Imprescindible para lectores de pantalla y usabilidad." },
+                    { unit: "Unidad 3", q: "¿Qué seleccionan los combinadores 'div p', 'div > p', 'h2 + p' y 'h2 ~ p'?", options: ["Descendiente, hijo directo, hermano adyacente inmediato y todos los hermanos posteriores.", "Todos seleccionan lo mismo.", "Padre, abuelo, hijo y nieto.", "Clases, ids, atributos y etiquetas."], correct: 0, explanation: "Los 4 combinadores estructurales esenciales de CSS." },
+                    { unit: "Unidad 3", q: "¿Cuándo se activa @media (min-width: 768px)?", options: ["Cuando el ancho del viewport es igual o superior a 768px.", "Solo por debajo de 768px.", "Solo exactamente a 768px.", "En impresión."], correct: 0, explanation: "Base de los puntos de ruptura (breakpoints) en diseño mobile-first." },
+                    { unit: "Unidad 4", q: "En Flexbox, ¿qué diferencia hay entre 'justify-content: space-between' y 'space-evenly'?", options: ["space-between pega el primer y último ítem a los bordes; space-evenly deja exactamente el mismo espacio entre todos los ítems y los bordes.", "Son idénticos.", "space-evenly solo funciona en Grid.", "space-between centra sin huecos."], correct: 0, explanation: "Control preciso de la distribución espacial en barras y tarjetas." },
+                    { unit: "Unidad 4", q: "¿Qué código CSS Grid crea una estructura de 3 columnas iguales con 1rem de separación?", options: ["display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;", "display: flex; flex-columns: 3; margin: 1rem;", "display: grid; grid-rows: 3fr;", "grid: 3 columns 1rem;"], correct: 0, explanation: "Sintaxis limpia y estándar de CSS Grid." },
+                    { unit: "Unidad 5", q: "¿Qué propiedad suaviza el desplazamiento al pulsar enlaces ancla internos (#seccion) en CSS?", options: ["html { scroll-behavior: smooth; }", "body { transition: scroll; }", "a { animation: scroll; }", "scroll: smooth;"], correct: 0, explanation: "Mejora la experiencia de navegación intra-página con una sola línea." },
+                    { unit: "Unidad 6", q: "¿Por qué XML se considera un metalenguaje y no un lenguaje con vocabulario fijo como HTML?", options: ["Porque permite definir tus propias etiquetas y gramáticas (mediante DTD o XSD) adaptadas a cualquier dominio de datos.", "Porque solo tiene 5 etiquetas.", "Porque sirve para diseñar páginas web.", "Porque es un lenguaje de programación."], correct: 0, explanation: "De ahí nacen vocabularios como SVG, RSS, FacturaE o XHTML." },
+                    { unit: "Unidad 6", q: "¿Qué par de mecanismos garantizan claves únicas y referencias cruzadas dentro de un XML en DTD y XSD?", options: ["ID / IDREF en DTD y xs:key / xs:keyref en XSD.", "PRIMARY / FOREIGN en ambos.", "ID / CLASS en DTD.", "KEY / VALUE en XSD."], correct: 0, explanation: "Aseguran la integridad referencial dentro del documento XML." },
+                    { unit: "Unidad 7", q: "¿Qué etiqueta específica de RSS 2.0 permite adjuntar el archivo de audio o vídeo de un podcast?", options: ["<enclosure url=\"...\" length=\"...\" type=\"audio/mpeg\"/>", "<audio src=\"...\"/>", "<media href=\"...\"/>", "<podcast file=\"...\"/>"], correct: 0, explanation: "Permite que aplicaciones como Spotify o Apple Podcasts descarguen los episodios." },
+                    { unit: "Unidad 7", q: "¿Qué selecciona la expresión XPath '//producto[@categoria=\"oferta\"]/nombre'?", options: ["El elemento <nombre> hijo de cualquier <producto> del documento cuyo atributo categoria valga \"oferta\".", "Todos los nombres de la web.", "El atributo categoria.", "Un error de sintaxis."], correct: 0, explanation: "Combina búsqueda a cualquier nivel (//), filtro por atributo ([@...]) y ruta hija (/)." },
+                    { unit: "Unidad 7", q: "¿Cuál es el objetivo final del módulo de Lenguajes de Marcas y Sistemas de Gestión de Información?", options: ["Estructurar, presentar, validar e intercambiar información de forma estándar, accesible e interoperable entre sistemas.", "Memorizar etiquetas sin contexto.", "Sustituir bases de datos por archivos de texto sin formato.", "Diseñar únicamente animaciones."], correct: 0, explanation: "Integra desarrollo web frontend con arquitectura de datos empresariales." }
+                ]
+            }
+        };
+
+        /**
+         * RESÚMENES PARETO 80/20 POR UNIDAD:
+         * El 20% nuclear de cada tema que permite comprender y resolver el 80% del temario y examen.
+         */
+        const PARETO_SUMMARIES = [
+            {
+                id: "u1",
+                badge: "Unidad 1 · Pareto 80/20",
+                title: "Entorno y Herramientas de Desarrollo Web",
+                paretoRule: "Domina estos 3 bloques (20% del tema) y entenderás el 80% del flujo de trabajo profesional:",
+                keyBlocks: [
+                    {
+                        title: "1. Los 3 Pilares del Entorno + Reparto de Roles",
+                        html: `
+                            <p class="text-sm text-slate-700 mb-3">No confundas nunca el papel de cada lenguaje ni de cada herramienta:</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <div class="font-bold text-slate-900 mb-1">Herramientas Base (Los 3 Pilares)</div>
+                                    <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                        <li><strong>VS Code:</strong> Editor ligero extensible + atajos <strong>Emmet</strong> (<code>!</code> + Tab, <code>ul&gt;li*3</code>, <code>header+main+footer</code>).</li>
+                                        <li><strong>Git &amp; GitHub:</strong> Control de versiones distribuido (<code>init</code>, <code>add</code>, <code>commit</code>, <code>push</code>, <code>pull</code>, ramas y Pull Requests).</li>
+                                        <li><strong>Node.js &amp; npm:</strong> Motor V8 que ejecuta el ecosistema frontend (<code>package.json</code>, <code>node_modules</code>, Vite, Sass).</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-200">
+                                    <div class="font-bold text-blue-950 mb-1">Mapa de Lenguajes del Módulo</div>
+                                    <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                        <li><strong>HTML:</strong> Estructura el contenido web (no es programación).</li>
+                                        <li><strong>CSS:</strong> Define la presentación visual (colores, márgenes).</li>
+                                        <li><strong>XML:</strong> Describe datos estructurados con etiquetas propias.</li>
+                                        <li><strong>DTD / XSD:</strong> Reglas de validación para documentos XML.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "2. La Regla de Oro de la Validación",
+                        html: `
+                            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-950 space-y-1">
+                                <p><strong>Trampa clásica de examen:</strong> <em>"Que una web se vea bien en el navegador NO garantiza que el código sea correcto"</em>, porque los navegadores toleran y reparan errores visualmente.</p>
+                                <p>• <strong>Prettier:</strong> Formatea e indenta (estética), pero NO valida estándares ni DTD.</p>
+                                <p>• <strong>Live Server:</strong> Servidor HTTP local con recarga automática al guardar.</p>
+                                <p>• <strong>W3C Nu Html Checker + HTMLHint:</strong> Validan sintaxis, cierre de etiquetas y accesibilidad real.</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u2",
+                badge: "Unidad 2 · Pareto 80/20",
+                title: "Fundamentos de HTML5, Semántica y Formularios",
+                paretoRule: "Comprende estas 3 ideas nucleares (20%) y dominarás el 80% de HTML5, accesibilidad y formularios:",
+                keyBlocks: [
+                    {
+                        title: "1. Esqueleto HTML5 y Atributos Clave",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Estructura mínima:</strong> <code>&lt;!DOCTYPE html&gt;</code> (activa modo estándar), <code>&lt;html lang="es"&gt;</code>, <code>&lt;head&gt;</code> (metadatos: <code>charset="UTF-8"</code>, <code>viewport</code>, <code>title</code>, <code>link</code>) y <code>&lt;body&gt;</code> (contenido visible).</li>
+                                <li><strong>Atributos críticos:</strong> <code>id</code> (único en toda la página, para anclas <code>#id</code> y <code>&lt;label for="id"&gt;</code>), <code>class</code> (reutilizable, separadas por espacio), <code>data-*</code> (datos propios para JS) y booleanos (<code>required</code>, <code>disabled</code>: se activan por presencia; para quitarlos se borran).</li>
+                                <li><strong>Imágenes y Enlaces:</strong> <code>alt</code> es obligatorio (<code>alt=""</code> si es decorativa). Enlaces externos en pestaña nueva: <code>target="_blank" rel="noopener noreferrer"</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. Semántica Real vs Divitis",
+                        html: `
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;main&gt;</strong><br>Contenido central único de la página (solo uno).</div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;article&gt;</strong><br>Unidad independiente autocontenida (noticia, post).</div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;section&gt;</strong><br>Agrupación temática con su propio encabezado.</div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;nav&gt;</strong><br>Bloque principal de enlaces de navegación.</div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;aside&gt;</strong><br>Contenido secundario o complementario (sidebar).</div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>&lt;div&gt; / &lt;span&gt;</strong><br>Contenedores neutros sin semántica para CSS/JS.</div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "3. Multimedia y Formularios Seguros",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Multimedia:</strong> <code>&lt;video&gt;</code> y <code>&lt;audio&gt;</code> usan múltiples <code>&lt;source&gt;</code> (MP4 + WebM), <code>poster</code> (portada) y <code>&lt;track&gt;</code> (subtítulos <code>.vtt</code>). <code>&lt;canvas&gt;</code> dibuja píxeles por JS y no es accesible por sí solo.</li>
+                                <li><strong>Formularios:</strong> <code>action</code> (destino) + <code>method="GET|POST"</code> (<strong>POST envía en el cuerpo pero NO cifra sin HTTPS</strong>). Cada input necesita <code>name</code> para enviarse y <code>&lt;label for="id"&gt;</code>. La validación HTML5 (<code>email</code>, <code>pattern</code>, <code>min/max/step</code>) <strong>nunca sustituye la validación en el servidor</strong>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u3",
+                badge: "Unidad 3 · Pareto 80/20",
+                title: "Estilos con CSS3, Modelo de Caja y Responsive",
+                paretoRule: "Si dominas la cascada, el Box Model y Mobile-First (20%), resolverás el 80% de cualquier hoja CSS:",
+                keyBlocks: [
+                    {
+                        title: "1. Selectores, Combinadores y Especificidad",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Combinadores clave:</strong> <code>A B</code> (descendiente a cualquier nivel), <code>A &gt; B</code> (hijo directo), <code>A + B</code> (hermano adyacente inmediato), <code>A ~ B</code> (todos los hermanos posteriores).</li>
+                                <li><strong>Pseudoclases vs Pseudoelementos:</strong> <code>:hover</code>, <code>:focus</code>, <code>:nth-child(odd)</code> (un dos puntos: estados); <code>::before</code>, <code>::after</code> (doble dos puntos: partes o contenido generado).</li>
+                                <li><strong>Especificidad (de mayor a menor):</strong> Inline &gt; <code>#id</code> &gt; <code>.clase</code> / <code>[atributo]</code> / <code>:pseudoclase</code> &gt; <code>etiqueta</code>. A igual peso gana la última regla (cascada).</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. Box Model, Display y Position",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Capas (dentro → fuera):</strong> <code>Content</code> → <code>Padding</code> (relleno interior) → <code>Border</code> → <code>Margin</code> (espacio exterior). Usa siempre <code>* { box-sizing: border-box; }</code>.</li>
+                                <li><strong>Ocultación:</strong> <code>display: none</code> elimina el espacio; <code>visibility: hidden</code> oculta pero conserva el hueco. <code>inline-block</code> comparte línea aceptando <code>width/height</code>.</li>
+                                <li><strong>Position:</strong> <code>static</code> (flujo normal), <code>relative</code> (desplaza conservando hueco y sirve de ancla), <code>absolute</code> (respecto al ancestro posicionado más cercano), <code>fixed</code> (ventana viewport) y <code>sticky</code> (se fija al hacer scroll). Orden en Z: <code>z-index</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "3. Unidades, Variables y Mobile-First",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Unidades:</strong> <code>rem</code> (relativa a <code>&lt;html&gt;</code>), <code>em</code> (relativa al padre), <code>vw/vh</code> (1% ancho/alto viewport).</li>
+                                <li><strong>Variables CSS:</strong> Declarar con <code>--nombre: valor;</code> (en <code>:root</code>) y usar con <code>var(--nombre)</code>.</li>
+                                <li><strong>Mobile-First y Frameworks:</strong> Base móvil + <code>@media (min-width: 768px)</code>. <strong>Bootstrap</strong> = componentes predefinidos; <strong>Tailwind CSS</strong> = <em>utility-first</em>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u4",
+                badge: "Unidad 4 · Pareto 80/20",
+                title: "Maquetación Moderna: Flexbox y CSS Grid",
+                paretoRule: "Aprende cuándo usar 1D (Flexbox) frente a 2D (Grid) y sus propiedades clave para maquetar cualquier interfaz:",
+                keyBlocks: [
+                    {
+                        title: "1. Flexbox (1 Dimensión: Fila o Columna)",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Contenedor (<code>display: flex</code>):</strong> Solo afecta a los <strong>hijos directos</strong>. <code>flex-direction</code> define el eje principal. <code>justify-content</code> alinea en eje principal (<code>space-between</code> pega extremos); <code>align-items</code> en eje secundario; <code>flex-wrap: wrap</code> permite saltar de línea; <code>gap</code> separa ítems.</li>
+                                <li><strong>Ítems Flex:</strong> Shorthand <code>flex: grow shrink basis</code> (ej. <code>flex: 1 1 0%</code> reparte espacio por igual; <code>flex: 0 0 200px</code> fija un sidebar).</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. CSS Grid (2 Dimensiones: Filas y Columnas)",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>Rejilla y unidad <code>fr</code>:</strong> <code>display: grid</code> con <code>grid-template-columns</code> y <code>grid-template-rows</code>. <code>1fr</code> representa una fracción del espacio libre disponible.</li>
+                                <li><strong>Fórmula mágica responsive sin media queries:</strong><br><code>grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));</code><br>(<code>auto-fit</code> colapsa pistas vacías ampliando las ocupadas; <code>auto-fill</code> mantiene el hueco de las pistas vacías).</li>
+                                <li><strong>Áreas nombradas:</strong> <code>grid-template-areas</code> dibuja el layout por nombres vinculados con <code>grid-area</code>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u5",
+                badge: "Unidad 5 · Pareto 80/20",
+                title: "Transiciones, Animaciones y Librerías",
+                paretoRule: "Domina estas 3 reglas de rendimiento y movimiento (20%) para resolver el 80% de las preguntas de animación:",
+                keyBlocks: [
+                    {
+                        title: "1. Transition vs @keyframes + Rendimiento GPU",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong><code>transition</code>:</strong> Interpola cambios entre dos estados (ej. <code>:hover</code>). Se declara en la clase base con duración &gt; 0s.</li>
+                                <li><strong><code>@keyframes</code> + <code>animation</code>:</strong> Secuencias multipaso (<code>0%/from</code> a <code>100%/to</code>) con <code>infinite</code>, <code>alternate</code> o <code>forwards</code> (mantiene estado final).</li>
+                                <li><strong>Rendimiento (60 FPS) y Accesibilidad:</strong> Anima siempre <strong><code>transform</code> y <code>opacity</code></strong> (acelerados por GPU sin <em>Reflow</em>) y respeta <code>@media (prefers-reduced-motion: reduce)</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. Animate.css vs GSAP",
+                        html: `
+                            <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-sm text-indigo-950 space-y-1">
+                                <p><strong>Frase clave de examen:</strong> <em>"Mientras Animate.css simplifica, GSAP amplifica."</em></p>
+                                <p>• <strong>Animate.css:</strong> Librería CSS pura con clases listas (<code>animate__animated animate__fadeIn</code>) para prototipos rápidos.</p>
+                                <p>• <strong>GSAP (GreenSock):</strong> Librería JavaScript profesional con <em>Timelines</em>, <em>ScrollTrigger</em> y máximo rendimiento.</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u6",
+                badge: "Unidad 6 · Pareto 80/20",
+                title: "XML, Validación DTD/XSD y Casos Reales",
+                paretoRule: "Este bloque concentra el mayor peso de preguntas técnicas de datos. Domina estas 3 distinciones clave:",
+                keyBlocks: [
+                    {
+                        title: "1. XML Bien Formado vs XML Válido",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>XML Bien Formado (Sintaxis):</strong> Prólogo <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code>, <strong>un único elemento raíz</strong>, cierre estricto (<code>&lt;item/&gt;</code>), anidación LIFO, <strong>distinción de mayúsculas/minúsculas</strong> (<code>&lt;Cliente&gt; != &lt;/cliente&gt;</code>) y comillas obligatorias en atributos.</li>
+                                <li><strong>XML Válido (Contrato):</strong> Está bien formado Y ADEMÁS cumple las reglas de su <strong>DTD</strong> o <strong>XSD</strong>. (Un XML puede estar bien formado y NO ser válido).</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. DTD vs XSD y Escenarios Reales",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>DTD:</strong> Sintaxis propia (no XML), tipado limitado (<code>#PCDATA</code>), operadores <code>,</code> (secuencia), <code>|</code> (elección), <code>?</code> (0..1), <code>*</code> (0..n), <code>+</code> (1..n).</li>
+                                <li><strong>XSD (XML Schema):</strong> Escrito en <strong>sintaxis XML</strong>, ofrece tipos de datos estrictos (<code>xs:integer</code>, <code>xs:date</code>, <code>xs:pattern</code> regex), restricciones de longitud/rango, <code>default</code> y <code>fixed</code>.</li>
+                                <li><strong>XML vs JSON y Casos Reales:</strong> JSON es más ligero para APIs/JS; XML + XSD domina en documentos (<code>.docx</code>, <code>SVG</code>) y entornos regulados como <strong>FacturaE</strong> y mensajería bancaria <strong>SWIFT</strong>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u7",
+                badge: "Unidad 7 · Pareto 80/20",
+                title: "SGI (ERP/CRM), Sindicación (RSS) y XPath/XSLT",
+                paretoRule: "Conecta todo el curso comprendiendo cómo viajan, se distribuyen y se transforman los datos XML:",
+                keyBlocks: [
+                    {
+                        title: "1. ERP, CRM y Sindicación RSS/Atom",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>ERP y CRM:</strong> El <strong>ERP</strong> (SAP, Odoo) integra todos los recursos internos de la empresa con dato único; el <strong>CRM</strong> gestiona clientes y ventas. Ambos intercambian datos mediante XML/JSON y procesos <strong>ETL</strong>.</li>
+                                <li><strong>RSS 2.0 y Atom:</strong> Feeds XML para distribuir noticias y podcasts (<code>&lt;enclosure&gt;</code>). Se enlazan en HTML con <code>&lt;link rel="alternate" type="application/rss+xml"&gt;</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. Consulta con XPath y Transformación con XSLT",
+                        html: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                                <li><strong>XPath:</strong> Selecciona nodos en el árbol XML: <code>/</code> (ruta desde raíz), <code>//</code> (a cualquier profundidad), <code>@atributo</code> y predicados <code>[1]</code> (<strong>ojo: en XPath el primer índice es 1, no 0</strong>).</li>
+                                <li><strong>XSLT:</strong> Hoja escrita en XML que transforma un XML de datos en HTML, CSV u otro XML usando <code>&lt;xsl:template match="..."&gt;</code>, <code>&lt;xsl:for-each&gt;</code> y <code>&lt;xsl:value-of&gt;</code>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * CONSTRUCCIÓN DEL CATÁLOGO COMPLETO DE 14 TESTS (9 CRIBA + 5 IMPORTANTES)
+         */
+        const ALL_TESTS = {};
+
+        // 1. Generar los 9 tests de 15 preguntas sacadas de la criba mezclando todos los temas
+        CRIBA_DISTRIBUTIONS.forEach((idList, idx) => {
+            const testNum = idx + 1;
+            ALL_TESTS[testNum] = {
+                id: testNum,
+                group: "criba",
+                badge: `TEST ${testNum} · CRIBA OFICIAL`,
+                title: `Simulacro Criba Mezclado #${testNum} (15 Preg.)`,
+                questions: idList.map(qId => ({ ...CRIBA_POOL[qId], originId: qId }))
+            };
+        });
+
+        // 2. Añadir los 5 tests con las preguntas más importantes de los apuntes (IDs 10 al 14)
+        Object.values(IMPORTANT_TESTS).forEach(impTest => {
+            ALL_TESTS[impTest.id] = {
+                id: impTest.id,
+                group: "importantes",
+                badge: `TEST ${impTest.id} · ${impTest.category.toUpperCase()}`,
+                title: impTest.title,
+                questions: impTest.questions
+            };
+        });
+
+        /**
+         * ESTADO DE LA APLICACIÓN
+         */
+        let state = {
+            currentTestId: null,
+            currentTestTitle: "",
+            currentTestSubtitle: "",
+            questions: [],
+            userAnswers: [],
+            currentQuestionIndex: 0,
+            completedHistory: JSON.parse(localStorage.getItem('lm_tests_history_criba_v1') || '{}')
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            updateGlobalStats();
+        });
+
+        /**
+         * RENDERIZA EL PANEL PRINCIPAL CON LOS 9 TESTS DE CRIBA + 5 TESTS IMPORTANTES + ALEATORIO + RESÚMENES 80/20
+         */
+        function renderDashboard() {
+            const gridCriba = document.getElementById('grid-criba');
+            const gridImportantes = document.getElementById('grid-importantes');
+            gridCriba.innerHTML = '';
+            gridImportantes.innerHTML = '';
+
+            // 1. Renderizar los 9 tests de la Criba Oficial (1..9)
+            for (let i = 1; i <= 9; i++) {
+                const testData = ALL_TESTS[i];
+                const card = createTestCard(testData, "blue");
+                gridCriba.appendChild(card);
+            }
+
+            // Tarjeta extra en fila 2 del bloque Criba: Test Aleatorio de la Criba (15 preguntas)
+            const randomCribaCard = document.createElement('button');
+            randomCribaCard.type = 'button';
+            randomCribaCard.className = "card-hover text-left bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-2xl p-5 shadow-sm border border-indigo-500 flex flex-col justify-between min-h-[155px] cursor-pointer relative overflow-hidden group";
+            randomCribaCard.onclick = () => startRandomCribaTest();
+            randomCribaCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-4 opacity-15 group-hover:scale-110 transition-transform">
+                    <i class="ph-fill ph-shuffle text-8xl"></i>
+                </div>
+                <div class="flex items-center justify-between w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">ALEATORIO CRIBA</span>
+                    <i class="ph-bold ph-shuffle text-xl text-blue-100"></i>
+                </div>
+                <div class="mt-4 relative z-10">
+                    <h3 class="font-bold text-sm sm:text-base leading-snug">Mezcla Infinita Criba</h3>
+                    <p class="text-xs text-blue-100 mt-1">15 preguntas al azar de las 132 de la criba.</p>
+                </div>
+            `;
+            gridCriba.appendChild(randomCribaCard);
+
+            // 2. Renderizar los 5 tests de Preguntas Más Importantes de los Apuntes (10..14)
+            for (let i = 10; i <= 14; i++) {
+                const testData = ALL_TESTS[i];
+                const card = createTestCard(testData, "emerald");
+                gridImportantes.appendChild(card);
+            }
+
+            // 3. Tarjeta de Resúmenes Pareto 80/20 (ocupando ancho destacado)
+            const summaryCard = document.createElement('button');
+            summaryCard.type = 'button';
+            summaryCard.className = "card-hover text-left bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-sm border border-amber-400 flex flex-col justify-between min-h-[155px] sm:col-span-2 lg:col-span-5 cursor-pointer relative overflow-hidden group";
+            summaryCard.onclick = () => openSummaries();
+            summaryCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-6 opacity-15 group-hover:scale-105 transition-transform">
+                    <i class="ph-fill ph-lightning text-9xl"></i>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider">
+                            <i class="ph-bold ph-lightning"></i> Método Pareto 80/20 · Todas las Unidades (U1 a U7)
+                        </span>
+                        <h3 class="font-extrabold text-lg sm:text-xl leading-snug">Resúmenes Esenciales 80/20 del Temario</h3>
+                        <p class="text-xs sm:text-sm text-amber-50 max-w-3xl">Domina el 20% nuclear de cada tema (reglas de oro, trampas de examen y tablas comparativas) para comprender y aprobar el 80% de toda la asignatura.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-amber-700 font-bold text-xs sm:text-sm shadow-sm shrink-0 self-start sm:self-center">
+                        <span>Abrir Resúmenes 80/20</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </span>
+                </div>
+            `;
+            gridImportantes.appendChild(summaryCard);
+        }
+
+        function createTestCard(testData, colorScheme) {
+            const card = document.createElement('button');
+            card.type = 'button';
+
+            const history = state.completedHistory[testData.id];
+            const totalQ = testData.questions.length;
+            const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1)); // 1 fallo máx en tests de 15
+
+            const borderClass = colorScheme === "blue" ? "border-blue-600/80" : "border-emerald-600/80";
+            const badgeBg = colorScheme === "blue" ? "bg-blue-600" : "bg-emerald-600";
+            const tagColor = colorScheme === "blue" ? "text-blue-600" : "text-emerald-700";
+
+            let statusBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${totalQ} PREG.</span>`;
+            if (history) {
+                const isPassed = history.wrong <= maxAllowedErrors;
+                statusBadge = isPassed
+                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-check-circle"></i> APTO (${history.correct}/${totalQ})</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-x-circle"></i> ${history.wrong} FALLOS</span>`;
+            }
+
+            card.className = `card-hover text-left bg-white rounded-2xl p-5 shadow-sm border-2 ${borderClass} flex flex-col justify-between min-h-[155px] cursor-pointer group`;
+            card.onclick = () => startTest(testData.id);
+            card.innerHTML = `
+                <div class="flex items-center justify-between w-full gap-2">
+                    <span class="w-8 h-8 rounded-lg ${badgeBg} text-white font-extrabold text-sm flex items-center justify-center transition-opacity group-hover:opacity-90">${testData.id}</span>
+                    ${statusBadge}
+                </div>
+                <div class="mt-3">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider ${tagColor}">${testData.group === 'criba' ? 'Criba Oficial · Todos los temas' : 'Apuntes · Imprescindibles'}</span>
+                    <h3 class="font-bold text-slate-900 text-sm leading-snug mt-0.5 line-clamp-2">${testData.title}</h3>
+                    <p class="text-[11px] text-slate-400 mt-1">Máx. ${maxAllowedErrors} fallo para apto</p>
+                </div>
+            `;
+            return card;
+        }
+
+        /**
+         * ACTUALIZA LAS ESTADÍSTICAS GLOBALES DE LA CABECERA
+         */
+        function updateGlobalStats() {
+            const entries = Object.entries(state.completedHistory);
+            const completed = entries.length;
+            const passed = entries.filter(([id, item]) => {
+                const test = ALL_TESTS[id];
+                const totalQ = test ? test.questions.length : 15;
+                const maxErrors = Math.max(1, Math.floor(totalQ * 0.1));
+                return item.wrong <= maxErrors;
+            }).length;
+
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-passed').textContent = passed;
+        }
+
+        /**
+         * INICIA UN TEST ESPECÍFICO POR SU ID (1..14)
+         */
+        function startTest(testId) {
+            const test = ALL_TESTS[testId];
+            if (!test) return;
+
+            state.currentTestId = testId;
+            state.currentTestSubtitle = test.badge;
+            state.currentTestTitle = test.title;
+            state.questions = JSON.parse(JSON.stringify(test.questions));
+            state.userAnswers = new Array(state.questions.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * INICIA UN TEST ALEATORIO DE 15 PREGUNTAS DE LA CRIBA OFICIAL
+         */
+        function startRandomCribaTest() {
+            const allCriba = Object.values(CRIBA_POOL);
+            const shuffled = [...allCriba];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            const selected = shuffled.slice(0, 15);
+            state.currentTestId = 99;
+            state.currentTestSubtitle = "ALEATORIO CRIBA · 132 PREGUNTAS";
+            state.currentTestTitle = "Test Aleatorio Mezclado (15 Preguntas de la Criba)";
+            state.questions = selected;
+            state.userAnswers = new Array(selected.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * PREPARA Y MUESTRA LA INTERFAZ DEL EXAMEN
+         */
+        function launchExamView() {
+            switchView('view-exam');
+            document.getElementById('exam-badge').textContent = state.currentTestSubtitle;
+            document.getElementById('exam-title').textContent = state.currentTestTitle;
+            document.getElementById('exam-total-count').textContent = state.questions.length;
+
+            renderQuestionNavGrid();
+            renderCurrentQuestion();
+        }
+
+        /**
+         * RENDERIZA LA CUADRÍCULA DE NAVEGACIÓN (1..15)
+         */
+        function renderQuestionNavGrid() {
+            const navGrid = document.getElementById('question-nav-grid');
+            navGrid.innerHTML = '';
+
+            state.questions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    state.currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                };
+
+                const isCurrent = idx === state.currentQuestionIndex;
+                const isAnswered = state.userAnswers[idx] !== null;
+
+                let baseClasses = "h-8 sm:h-9 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer ";
+                if (isCurrent) {
+                    baseClasses += "ring-2 ring-blue-600 ring-offset-1 bg-blue-600 text-white shadow-xs";
+                } else if (isAnswered) {
+                    baseClasses += "bg-slate-800 text-white hover:bg-slate-700";
+                } else {
+                    baseClasses += "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200";
+                }
+
+                btn.className = baseClasses;
+                navGrid.appendChild(btn);
+            });
+
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            document.getElementById('exam-answered-count').textContent = answeredCount;
+        }
+
+        /**
+         * RENDERIZA LA PREGUNTA ACTUAL Y SUS OPCIONES
+         */
+        function renderCurrentQuestion() {
+            const idx = state.currentQuestionIndex;
+            const questionObj = state.questions[idx];
+            const selectedOption = state.userAnswers[idx];
+
+            document.getElementById('q-number-badge').textContent = idx + 1;
+            document.getElementById('q-unit-tag').textContent = questionObj.unit || "General";
+            document.getElementById('q-text').textContent = questionObj.q;
+
+            const clearBtn = document.getElementById('btn-clear-answer');
+            if (selectedOption !== null) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questionObj.options.forEach((optText, optIdx) => {
+                const isSelected = selectedOption === optIdx;
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.onclick = () => selectOption(optIdx);
+
+                optBtn.className = isSelected
+                    ? "w-full text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-slate-900 font-medium transition-all flex items-start gap-3.5 cursor-pointer shadow-xs"
+                    : "w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 transition-all flex items-start gap-3.5 cursor-pointer";
+
+                const letterBadgeClass = isSelected
+                    ? "w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                    : "w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+
+                optBtn.innerHTML = `
+                    <span class="${letterBadgeClass}">${letters[optIdx]}</span>
+                    <span class="text-sm sm:text-base leading-relaxed">${escapeHTML(optText)}</span>
+                `;
+                optionsContainer.appendChild(optBtn);
+            });
+
+            document.getElementById('btn-prev').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (idx === state.questions.length - 1) {
+                nextBtn.innerHTML = `<span>Finalizar Test</span><i class="ph-bold ph-check-circle"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => openConfirmModal();
+            } else {
+                nextBtn.innerHTML = `<span>Siguiente</span><i class="ph-bold ph-arrow-right"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => nextQuestion();
+            }
+
+            renderQuestionNavGrid();
+        }
+
+        function selectOption(optIdx) {
+            state.userAnswers[state.currentQuestionIndex] = optIdx;
+            renderCurrentQuestion();
+        }
+
+        function clearCurrentAnswer() {
+            state.userAnswers[state.currentQuestionIndex] = null;
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                state.currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < state.questions.length - 1) {
+                state.currentQuestionIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        /**
+         * MODAL DE CONFIRMACIÓN PARA ENTREGAR EXAMEN
+         */
+        function openConfirmModal() {
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            const total = state.questions.length;
+            const unanswered = total - answeredCount;
+
+            let msg = `Has respondido ${answeredCount} de ${total} preguntas.`;
+            if (unanswered > 0) {
+                msg += ` Te quedan ${unanswered} sin responder (contarán como fallo).`;
+            } else {
+                msg += ` ¡Has completado todas las preguntas!`;
+            }
+
+            document.getElementById('modal-confirm-text').textContent = msg;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * CORRIGE EL EXAMEN Y MUESTRA LOS RESULTADOS (MÁX 10% FALLOS = 1 EN 15)
+         */
+        function finishExam() {
+            closeConfirmModal();
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let blankCount = 0;
+            const totalQ = state.questions.length;
+
+            state.questions.forEach((q, idx) => {
+                const ans = state.userAnswers[idx];
+                if (ans === null) {
+                    blankCount++;
+                    wrongCount++;
+                } else if (ans === q.correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            if (state.currentTestId >= 1 && state.currentTestId <= 14) {
+                state.completedHistory[state.currentTestId] = {
+                    correct: correctCount,
+                    wrong: wrongCount,
+                    date: new Date().toISOString()
+                };
+                localStorage.setItem('lm_tests_history_criba_v1', JSON.stringify(state.completedHistory));
+                updateGlobalStats();
+            }
+
+            const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1));
+            const isPassed = wrongCount <= maxAllowedErrors;
+            const scoreOver10 = ((correctCount / totalQ) * 10).toFixed(1);
+
+            const iconWrap = document.getElementById('result-icon-wrap');
+            const statusBadge = document.getElementById('result-status-badge');
+            const heading = document.getElementById('result-heading');
+            const subtext = document.getElementById('result-subtext');
+
+            if (isPassed) {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-emerald-100 text-emerald-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-trophy"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+                statusBadge.textContent = `EXAMEN APTO (≤ ${maxAllowedErrors} FALLO)`;
+                heading.textContent = "¡Enhorabuena, has aprobado!";
+                subtext.textContent = `Has tenido ${wrongCount} ${wrongCount === 1 ? 'fallo' : 'fallos'} sobre ${totalQ} preguntas. Estás listo para el examen.`;
+            } else {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-rose-100 text-rose-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-warning-octagon"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800";
+                statusBadge.textContent = `NO APTO (> ${maxAllowedErrors} FALLO)`;
+                heading.textContent = "Necesitas repasar un poco más";
+                subtext.textContent = `Has acumulado ${wrongCount} fallos (el máximo permitido estilo autoescuela para ${totalQ} preguntas es ${maxAllowedErrors}). Revisa cada fallo abajo.`;
+            }
+
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-blank').textContent = blankCount;
+            document.getElementById('res-score').textContent = scoreOver10;
+            document.getElementById('count-wrong-tab').textContent = wrongCount;
+            document.getElementById('count-all-tab').textContent = totalQ;
+
+            switchView('view-results');
+            renderReviewList(wrongCount > 0 ? 'wrong' : 'all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * RENDERIZA EL DESGLOSE DE PREGUNTAS FALLADAS O TODAS
+         */
+        function renderReviewList(filterMode) {
+            const listContainer = document.getElementById('review-list');
+            listContainer.innerHTML = '';
+
+            const btnWrong = document.getElementById('filter-wrong');
+            const btnAll = document.getElementById('filter-all');
+
+            if (filterMode === 'wrong') {
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer";
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            } else {
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm transition-all cursor-pointer";
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            let displayedCount = 0;
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                if (filterMode === 'wrong' && isCorrect) return;
+                displayedCount++;
+
+                const card = document.createElement('div');
+                card.className = isCorrect
+                    ? "bg-white rounded-2xl p-6 shadow-xs border border-emerald-200 space-y-4"
+                    : "bg-white rounded-2xl p-6 shadow-xs border-l-4 border-l-rose-500 border-y border-r border-slate-200 space-y-4";
+
+                const statusPill = isCorrect
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><i class="ph-fill ph-check-circle"></i> Acierto</span>`
+                    : (userAns === null
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700"><i class="ph-fill ph-minus-circle"></i> Sin responder</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700"><i class="ph-fill ph-x-circle"></i> Fallada</span>`);
+
+                let optionsHTML = '';
+                q.options.forEach((optText, optIdx) => {
+                    let optStyle = "p-3 rounded-xl border text-sm flex items-start gap-3 ";
+                    let badgeStyle = "w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center shrink-0 ";
+
+                    if (optIdx === q.correct) {
+                        optStyle += "bg-emerald-50/80 border-emerald-300 text-emerald-950 font-semibold";
+                        badgeStyle += "bg-emerald-600 text-white";
+                    } else if (optIdx === userAns && userAns !== q.correct) {
+                        optStyle += "bg-rose-50/80 border-rose-300 text-rose-950 line-through decoration-rose-400";
+                        badgeStyle += "bg-rose-600 text-white";
+                    } else {
+                        optStyle += "bg-slate-50/50 border-slate-200/70 text-slate-500";
+                        badgeStyle += "bg-slate-200 text-slate-600";
+                    }
+
+                    optionsHTML += `
+                        <div class="${optStyle}">
+                            <span class="${badgeStyle}">${letters[optIdx]}</span>
+                            <span class="leading-relaxed">${escapeHTML(optText)}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pregunta ${idx + 1}</span>
+                            <span class="ml-2 px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${escapeHTML(q.unit || '')}</span>
+                        </div>
+                        ${statusPill}
+                    </div>
+                    <h4 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.q)}</h4>
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-xs sm:text-sm text-blue-950 flex items-start gap-2.5">
+                        <i class="ph-fill ph-info text-blue-600 text-lg shrink-0 mt-0.5"></i>
+                        <div><strong>Explicación:</strong> ${escapeHTML(q.explanation)}</div>
+                    </div>
+                `;
+
+                listContainer.appendChild(card);
+            });
+
+            if (displayedCount === 0 && filterMode === 'wrong') {
+                listContainer.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-2">
+                        <i class="ph-fill ph-confetti text-4xl text-emerald-600"></i>
+                        <h4 class="text-lg font-bold text-emerald-900">¡Pleno absoluto! 0 fallos</h4>
+                        <p class="text-sm text-emerald-700">No has fallado ninguna pregunta en este examen.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function retryCurrentTest() {
+            if (state.currentTestId === 99) {
+                startRandomCribaTest();
+            } else {
+                startTest(state.currentTestId);
+            }
+        }
+
+        /**
+         * GESTIÓN DE LA VISTA DE RESÚMENES PARETO 80/20
+         */
+        function openSummaries() {
+            switchView('view-summaries');
+            const tabsContainer = document.getElementById('summary-tabs');
+            tabsContainer.innerHTML = '';
+
+            PARETO_SUMMARIES.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `${item.badge.split('·')[0].trim()}: ${item.title}`;
+                btn.className = index === 0
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+                btn.onclick = () => selectSummaryTab(index);
+                tabsContainer.appendChild(btn);
+            });
+
+            renderSummaryContent(0);
+        }
+
+        function selectSummaryTab(selectedIndex) {
+            const buttons = document.getElementById('summary-tabs').children;
+            Array.from(buttons).forEach((btn, idx) => {
+                btn.className = idx === selectedIndex
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+            });
+            renderSummaryContent(selectedIndex);
+        }
+
+        function renderSummaryContent(index) {
+            const summary = PARETO_SUMMARIES[index];
+            const container = document.getElementById('summary-content');
+
+            let blocksHTML = summary.keyBlocks.map(block => `
+                <div class="space-y-3 pt-5 first:pt-0 border-t first:border-t-0 border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-900">${block.title}</h3>
+                    <div>${block.html}</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-4 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+                        <i class="ph-fill ph-lightning"></i> ${summary.badge}
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${summary.title}</h2>
+                    <p class="text-xs sm:text-sm font-semibold text-amber-700">${summary.paretoRule}</p>
+                </div>
+                <div class="space-y-6">
+                    ${blocksHTML}
+                </div>
+            `;
+        }
+
+        /**
+         * NAVEGACIÓN ENTRE VISTAS Y UTILIDADES
+         */
+        function switchView(viewId) {
+            const views = ['view-dashboard', 'view-exam', 'view-results', 'view-summaries'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            const btnHome = document.getElementById('btn-home');
+            if (viewId === 'view-dashboard') {
+                btnHome.classList.add('hidden');
+                btnHome.classList.remove('inline-flex');
+            } else {
+                btnHome.classList.remove('hidden');
+                btnHome.classList.add('inline-flex');
+            }
+        }
+
+        function goHome() {
+            renderDashboard();
+            switchView('view-dashboard');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

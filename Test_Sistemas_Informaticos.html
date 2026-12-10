@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemas Informáticos · Plataforma de Tests (Estilo Autoescuela)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="bg-emerald-600 p-2 rounded-xl flex items-center justify-center shadow-inner">
+                    <i class="ph-bold ph-hard-drives text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Sistemas Informáticos & Marcas</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Preparación Examen Oficial (30 Preguntas) · DAM / DAW</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="header-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    <i class="ph-fill ph-check-circle text-emerald-400"></i>
+                    <span>15 Tests Activos (15 preg. c/u) + Simulacro 30 preg.</span>
+                </span>
+                <button id="btn-home" onclick="goHome()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium transition-colors border border-slate-700 cursor-pointer">
+                    <i class="ph-bold ph-house"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- =========================================================
+             VISTA 1: PANEL PRINCIPAL (17 RECUADROS)
+             ========================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- Cabecera de bienvenida -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                        <i class="ph-bold ph-steering-wheel"></i>
+                        <span>Modo Examen Autoescuela · Preparación Examen de 30 Preguntas</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Panel de Entrenamiento · 15 Tests de 15 Preguntas</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Entrena con <strong>15 tests intensivos de 15 preguntas cada uno</strong> (225 preguntas oficiales que cubren todo el temario de Sistemas Informáticos y XML/DTD/XSD) y pon a prueba tu nivel real con el <strong>Simulacro de Examen Oficial de 30 preguntas</strong>. Criterio autoescuela: máximo 10% de fallos (1 fallo en tests de 15p; 3 fallos en el simulacro de 30p).
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[105px]">
+                        <div id="stat-completed" class="text-2xl font-extrabold text-emerald-600">0 / 15</div>
+                        <div class="text-xs font-medium text-slate-500">Tests Hechos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[105px]">
+                        <div id="stat-passed" class="text-2xl font-extrabold text-blue-600">0</div>
+                        <div class="text-xs font-medium text-slate-500">Tests Aptos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leyenda rápida -->
+            <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-500 px-1">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Simulacro Oficial SI (T1–T2)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> RAID, Backup y Almacenamiento (T3–T5)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Virtualización y Docker (T6–T7)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Linux, Arranque y Redes (T8–T11)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Lenguajes de Marcas: XML, DTD y XSD (T12–T15)</span>
+                </div>
+                <span>15 Tests × 15p (225 preg.) + Simulacro 30p + Resúmenes Pareto</span>
+            </div>
+
+            <!-- CUADRÍCULA DE 17 RECUADROS -->
+            <div id="grid-boxes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Se genera dinámicamente desde JavaScript -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 2: SIMULADOR DE EXAMEN (ESTILO AUTOESCUELA)
+             ========================================================= -->
+        <section id="view-exam" class="hidden space-y-6">
+            <!-- Barra superior del examen -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="exam-badge" class="text-xs font-bold uppercase tracking-wider text-emerald-600">TEST 1 · ALMACENAMIENTO Y RAID</span>
+                    <h2 id="exam-title" class="text-lg sm:text-xl font-bold text-slate-900">Título del Test</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 font-medium">Respondidas</div>
+                        <div class="text-sm font-bold text-slate-800"><span id="exam-answered-count">0</span> / <span id="exam-total-count">15</span></div>
+                    </div>
+                    <button onclick="openConfirmModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-check-square-offset text-lg"></i>
+                        <span>Finalizar Test</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Matriz de navegación rápida de preguntas -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Navegación de preguntas</span>
+                    <span class="text-xs text-slate-400">Haz clic en un número para saltar</span>
+                </div>
+                <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-15 gap-1.5 sm:gap-2">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+
+            <!-- Tarjeta de la pregunta actual -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span id="q-number-badge" class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <span id="q-topic-badge" class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Pregunta de opción múltiple</span>
+                        </div>
+                    </div>
+                    <button id="btn-clear-answer" onclick="clearCurrentAnswer()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors hidden cursor-pointer">
+                        Borrar respuesta
+                    </button>
+                </div>
+
+                <!-- Enunciado -->
+                <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                    Cargando pregunta...
+                </h3>
+
+                <!-- Opciones A, B, C, D -->
+                <div id="q-options" class="space-y-3 pt-2">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <!-- Controles Anterior / Siguiente -->
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        <i class="ph-bold ph-arrow-left"></i>
+                        <span>Anterior</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <span>Siguiente</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 3: RESULTADOS Y REVISIÓN DE FALLOS
+             ========================================================= -->
+        <section id="view-results" class="hidden space-y-8">
+            <div id="result-banner" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-6">
+                <div id="result-icon-wrap" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl">
+                    <!-- Icono dinámico -->
+                </div>
+                
+                <div class="space-y-1">
+                    <span id="result-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">APTO</span>
+                    <h2 id="result-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resultado del Examen</h2>
+                    <p id="result-subtext" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Has completado el test. Revisa tus estadísticas y analiza las preguntas falladas más abajo.</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto pt-2">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div id="res-correct" class="text-3xl font-extrabold text-emerald-600">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 uppercase mt-1">Aciertos</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                        <div id="res-wrong" class="text-3xl font-extrabold text-rose-600">0</div>
+                        <div class="text-xs font-semibold text-rose-800 uppercase mt-1">Fallos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <div id="res-blank" class="text-3xl font-extrabold text-slate-600">0</div>
+                        <div class="text-xs font-semibold text-slate-600 uppercase mt-1">Sin responder</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                        <div id="res-score" class="text-3xl font-extrabold text-blue-600">0.0</div>
+                        <div class="text-xs font-semibold text-blue-800 uppercase mt-1">Nota sobre 10</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                    <button onclick="retryCurrentTest()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>Repetir este Test</span>
+                    </button>
+                    <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Volver al Panel Principal</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Revisión detallada de preguntas</h3>
+                    <p class="text-sm text-slate-500">Compara tu respuesta con la opción correcta y lee la justificación.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+                    <button id="filter-wrong" onclick="renderReviewList('wrong')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer">
+                        Ver solo falladas / en blanco (<span id="count-wrong-tab">0</span>)
+                    </button>
+                    <button id="filter-all" onclick="renderReviewList('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        Ver todas (<span id="count-all-tab">15</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="review-list" class="space-y-4">
+                <!-- Tarjetas de revisión generadas por JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 4: RESÚMENES DEL TEMARIO (RECUADRO 17)
+             ========================================================= -->
+        <section id="view-summaries" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold mb-2">
+                        <i class="ph-bold ph-books"></i>
+                        <span>Método Pareto 20/80 · Todas las Unidades (SI U1–U7 + Marcas UD6)</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resúmenes Pareto (20% clave = 80% del examen)</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Síntesis de alto impacto por unidad: solo los conceptos trampa, comandos, tablas RAID/Docker y reglas XML/DTD/XSD que deciden el aprobado.</p>
+                </div>
+                <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 self-start cursor-pointer">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span>Volver al Panel</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="summary-tabs">
+                <!-- Generadas por JS -->
+            </div>
+
+            <div id="summary-content" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <!-- Contenido inyectado por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA FINALIZAR TEST -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+            <div class="flex items-center gap-3 text-amber-600">
+                <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning-circle text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">¿Finalizar y corregir el test?</h3>
+                    <p id="modal-confirm-text" class="text-sm text-slate-600 mt-0.5">Has respondido X de Y preguntas.</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                Una vez entregado el examen no podrás modificar tus respuestas y pasarás directamente a ver tu nota y los fallos cometidos.
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm cursor-pointer">
+                    Seguir revisando
+                </button>
+                <button onclick="finishExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm cursor-pointer">
+                    Entregar Examen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i class="ph-fill ph-info text-emerald-400 text-lg"></i>
+            <span id="toast-message">Notificación</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BASE DE DATOS Y LÓGICA DE LA APLICACIÓN (15 TESTS × 15 PREGUNTAS = 225 PREGUNTAS)
+         ========================================================= -->
+    <script>
+        /**
+         * BASE DE DATOS DE 15 TESTS OFICIALES × 15 PREGUNTAS = 225 PREGUNTAS
+         * Cubre íntegramente:
+         * - Simulacro Oficial Sistemas Informáticos DAM (Tests 1–2)
+         * - Unidad 6 Almacenamiento, RAID, Backup, Virtualización y Docker (Tests 3–7)
+         * - Unidades 1–5 Linux, Hardware/UEFI, Arranque/Archivos, Redes y Mantenimiento (Tests 8–11)
+         * - Lenguajes de Marcas UD6: XML, JSON, DTD y XSD (Tests 12–15)
+         */
+        const TESTS_DATABASE = {
+            1: {
+                id: 1,
+                unit: "Simulacro Oficial SI · Bloque 1",
+                colorGroup: "storage",
+                title: "Sistemas Operativos, Licencias y Arranque (Preg. 1–15)",
+                questions: [
+                    { q: "¿Cuál es la función principal de un sistema operativo?", options: ["Gestionar los recursos del equipo y permitir ejecutar aplicaciones", "Proporcionar conexión a Internet sin hardware", "Sustituir el procesador del ordenador", "Fabricar los componentes físicos del equipo"], correct: 0, explanation: "El SO coordina hardware (CPU, RAM, disco, E/S) y ofrece servicios para ejecutar aplicaciones." },
+                    { q: "¿Qué técnica distribuye bloques entre discos?", options: ["Striping", "Mirroring", "Snapshot", "Sincronización"], correct: 0, explanation: "El striping reparte bloques de datos entre varios discos para aumentar el rendimiento." },
+                    { q: "¿A qué suele estar vinculada una licencia OEM de Windows?", options: ["Al equipo original con el que se suministra", "A cualquier número de equipos simultáneos", "A la descarga de software libre", "A los archivos de los usuarios"], correct: 0, explanation: "Las licencias OEM vienen preinstaladas por el fabricante y quedan ligadas al hardware original." },
+                    { q: "¿Qué función tiene el menú de arranque del ordenador?", options: ["Modificar todos los documentos del usuario", "Instalar automáticamente cualquier aplicación", "Aumentar la memoria física del equipo", "Elegir temporalmente desde qué dispositivo iniciar"], correct: 3, explanation: "El One-Time Boot Menu (ej. F12) permite arrancar puntualmente desde USB o red sin alterar el orden permanente." },
+                    { q: "¿Qué herramienta usa Ubuntu para gestionar paquetes?", options: ["APT", "FHS", "PID", "CLI"], correct: 0, explanation: "APT (apt update, apt upgrade, apt install) gestiona paquetes y dependencias en Ubuntu/Debian." },
+                    { q: "¿Cuál es un ejemplo de hipervisor de tipo 1?", options: ["Docker Compose", "VMware Workstation", "VMware ESXi", "VirtualBox"], correct: 2, explanation: "VMware ESXi (junto con Hyper-V y Proxmox VE) funciona directamente sobre el hardware (bare metal)." },
+                    { q: "¿Qué reúne una distribución Linux?", options: ["Únicamente controladores de red", "Solo el kernel sin programas", "Kernel, herramientas, servicios y aplicaciones", "Solo un navegador y un escritorio"], correct: 2, explanation: "Una distribución integra el núcleo Linux junto con herramientas GNU, servicios (systemd) y aplicaciones." },
+                    { q: "¿Qué significa que un programa sea software propietario?", options: ["Que carece de licencia de uso", "Que cualquier usuario puede modificar libremente su código", "Que solo puede instalarse en servidores", "Que su uso está sujeto a las condiciones del titular"], correct: 3, explanation: "El software propietario tiene código cerrado y se rige por el acuerdo de licencia (EULA) del fabricante." },
+                    { q: "¿Qué se comprueba durante el POST al encender un equipo?", options: ["Las actualizaciones del navegador", "El funcionamiento básico del hardware", "Las contraseñas de las aplicaciones", "El contenido de cada archivo personal"], correct: 1, explanation: "El Power-On Self-Test verifica CPU, RAM, GPU y dispositivos esenciales antes de iniciar el SO." },
+                    { q: "¿Qué comando muestra información del kernel?", options: ["uname -a", "cd ..", "lsb_release -a", "apt upgrade"], correct: 0, explanation: "uname -a muestra versión, arquitectura y datos del kernel Linux en ejecución." },
+                    { q: "¿Qué nivel RAID prioriza velocidad sin tolerancia a fallos?", options: ["RAID 0", "RAID 1", "RAID 5", "RAID 10"], correct: 0, explanation: "RAID 0 utiliza striping puro: 100% de capacidad y máximo rendimiento, pero si falla un disco se pierde todo." },
+                    { q: "¿Qué tipo de sistema operativo está pensado para gestionar servicios y usuarios en una red?", options: ["Un sistema operativo exclusivo de móviles", "Un programa de edición de textos", "Un controlador de impresora", "Un sistema operativo de servidor"], correct: 3, explanation: "Los SO de servidor priorizan estabilidad 24/7, servicios concurrentes y administración centralizada." },
+                    { q: "¿Para qué se utilizan VirtualBox y VMware?", options: ["Para modificar el cableado de red", "Para fabricar discos SSD", "Para crear licencias OEM de Windows", "Para probar sistemas operativos en máquinas virtuales"], correct: 3, explanation: "Son plataformas de virtualización que permiten ejecutar sistemas invitados aislados sobre un host." },
+                    { q: "¿Qué afirmación sobre el software libre es correcta?", options: ["Solo se utiliza en teléfonos móviles", "Nunca permite modificar su código", "Siempre debe ofrecerse gratuitamente", "Puede tener un coste económico aunque permita libertades de uso"], correct: 3, explanation: "Software libre se refiere a las 4 libertades del código, no a gratuidad obligatoria." },
+                    { q: "¿Qué comando muestra la ruta del directorio actual?", options: ["cd", "cat", "ls", "pwd"], correct: 3, explanation: "pwd (Print Working Directory) imprime la ruta absoluta actual." }
+                ]
+            },
+            2: {
+                id: 2,
+                unit: "Simulacro Oficial SI · Bloque 2",
+                colorGroup: "storage",
+                title: "Seguridad de Arranque, Linux y Almacenamiento (Preg. 16–30)",
+                questions: [
+                    { q: "¿Qué permite comprobar Secure Boot?", options: ["La cantidad de archivos del escritorio", "La temperatura de la habitación", "Las firmas del software utilizado durante el arranque", "La velocidad de conexión a Internet"], correct: 2, explanation: "Secure Boot verifica firmas digitales del gestor de arranque y kernel para bloquear bootkits." },
+                    { q: "¿Por qué RAID no sustituye un backup?", options: ["Solo funciona con un disco", "No protege frente a todos los borrados y desastres", "No admite redundancia de datos", "No puede utilizarse en servidores"], correct: 1, explanation: "RAID replica al instante borrados accidentales, ransomware o daños físicos del equipo." },
+                    { q: "¿Para qué sirven los módulos del kernel?", options: ["Para añadir funcionalidades, como controladores", "Para sustituir todos los archivos personales", "Para renombrar los directorios de usuario", "Para mostrar exclusivamente el escritorio"], correct: 0, explanation: "Permiten cargar o descargar drivers y funciones en caliente (modprobe / lsmod)." },
+                    { q: "¿Qué caracteriza normalmente a una licencia Retail?", options: ["Se compra por separado y tiene mayor flexibilidad de traslado", "Obliga a utilizar software libre", "No establece condiciones de uso", "Solo se entrega integrada en un procesador"], correct: 0, explanation: "La licencia comercial Retail puede trasladarse de un equipo a otro (uno activo a la vez)." },
+                    { q: "¿Qué capacidad útil ofrece RAID 1 con dos discos iguales?", options: ["Toda la capacidad total", "Un cuarto del total", "La mitad de la capacidad total", "Tres cuartas partes del total"], correct: 2, explanation: "Al mantener copia en espejo, solo se aprovecha el 50% de la capacidad bruta." },
+                    { q: "¿Qué diferencia hay entre particionar y formatear un disco?", options: ["Particionar crea usuarios y formatear instala programas", "Las dos operaciones siempre hacen exactamente lo mismo", "Particionar divide lógicamente el disco y formatear crea un sistema de archivos", "Particionar cifra los datos y formatear cambia la CPU"], correct: 2, explanation: "Primero se crean las particiones (GPT/MBR) y después se formatean con un filesystem (EXT4, NTFS, etc.)." },
+                    { q: "¿Dónde se encuentran las configuraciones del sistema en Linux?", options: ["/dev", "/etc", "/tmp", "/home"], correct: 1, explanation: "/etc almacena los archivos de configuración globales del sistema y servicios." },
+                    { q: "¿Qué permite la virtualización?", options: ["Eliminar toda necesidad de memoria", "Dividir físicamente una CPU en varias", "Convertir siempre una VM en un contenedor", "Ejecutar varios sistemas operativos en un host"], correct: 3, explanation: "Un hipervisor reparte los recursos físicos del host entre varias máquinas virtuales aisladas." },
+                    { q: "¿Qué licencia se asocia con el software libre y permite modificar y distribuir el código bajo sus condiciones?", options: ["EULA propietaria", "OEM", "GPL", "Retail"], correct: 2, explanation: "La GNU General Public License (GPL) protege las libertades de uso, estudio, modificación y redistribución." },
+                    { q: "¿Qué comando lista archivos y carpetas en Linux?", options: ["less", "ls", "pwd", "mv"], correct: 1, explanation: "ls lista contenidos; con -lh muestra detalles legibles y con -a incluye archivos ocultos." },
+                    { q: "¿Para qué se utiliza la huella SHA-256 de una imagen ISO?", options: ["Para verificar la integridad del archivo descargado", "Para ampliar el espacio de disco", "Para cambiar la licencia del sistema", "Para modificar el nombre del equipo"], correct: 0, explanation: "Comprueba que la ISO descargada no esté corrupta ni haya sido alterada." },
+                    { q: "¿Qué sistema operativo está orientado especialmente a dispositivos móviles?", options: ["Ubuntu Server", "Windows Server", "Android", "Red Hat Enterprise Linux"], correct: 2, explanation: "Android está diseñado para pantallas táctiles, sensores móviles y gestión eficiente de batería." },
+                    { q: "¿Qué es un NAS?", options: ["Un tipo de memoria RAM", "Almacenamiento accesible a través de la red", "Una aplicación de contenedores", "Un procesador de virtualización"], correct: 1, explanation: "Network Attached Storage: dispositivo dedicado que sirve archivos compartidos por red." },
+                    { q: "¿Qué significa el primer 3 de la regla 3-2-1?", options: ["Tres máquinas virtuales activas", "Tres usuarios administradores", "Tres proveedores de Internet", "Tres copias de los datos en total"], correct: 3, explanation: "3 copias totales (datos originales + 2 copias de seguridad adicionales)." },
+                    { q: "¿Cuál de estos es un sistema operativo de escritorio?", options: ["Windows Server", "Red Hat Enterprise Linux", "Ubuntu Desktop", "Ubuntu Server"], correct: 2, explanation: "Ubuntu Desktop incluye entorno gráfico y aplicaciones orientadas a estaciones de trabajo personales." }
+                ]
+            },
+            3: {
+                id: 3,
+                unit: "Unidad 6 · Almacenamiento RAID",
+                colorGroup: "backup",
+                title: "Niveles RAID, Capacidad Útil y Herramientas (Test 3)",
+                questions: [
+                    { q: "¿Qué significa RAID?", options: ["Repositorio de aplicaciones de red", "Red de acceso a Internet distribuida", "Conjunto redundante de discos independientes", "Registro automático de imágenes de disco"], correct: 2, explanation: "RAID = Redundant Array of Independent Disks." },
+                    { q: "¿Cuál es la finalidad de RAID?", options: ["Sustituir todas las copias de seguridad", "Crear máquinas virtuales aisladas", "Compartir el kernel con aplicaciones", "Combinar discos físicos como unidad lógica"], correct: 3, explanation: "Busca mejorar el rendimiento, la tolerancia a fallos o una combinación de ambos." },
+                    { q: "¿Qué técnica crea copias espejo de los datos?", options: ["Compresión", "Migración", "Striping", "Mirroring"], correct: 3, explanation: "Mirroring duplica exactamente los mismos bloques en dos o más discos." },
+                    { q: "¿Qué permite la paridad en un RAID?", options: ["Reducir la necesidad de controlar discos", "Reconstruir datos ante ciertos fallos de disco", "Evitar cualquier borrado accidental", "Sustituir una copia en la nube"], correct: 1, explanation: "La información de paridad permite recalcular los datos perdidos si falla un disco." },
+                    { q: "¿Cuál es el mínimo de discos para RAID 0?", options: ["Tres", "Cuatro", "Dos", "Uno"], correct: 2, explanation: "Se necesitan al menos 2 discos para repartir bloques mediante striping." },
+                    { q: "¿Qué nivel RAID utiliza una copia en espejo?", options: ["RAID 0", "RAID 6", "RAID 5", "RAID 1"], correct: 3, explanation: "RAID 1 implementa mirroring puro." },
+                    { q: "¿Qué nivel tolera el fallo de un disco y utiliza paridad?", options: ["RAID 10", "RAID 5", "RAID 1", "RAID 0"], correct: 1, explanation: "RAID 5 combina striping con paridad distribuida tolerando el fallo de 1 disco." },
+                    { q: "¿Cuántos discos necesita como mínimo RAID 5?", options: ["Cuatro pares", "Dos", "Tres", "Uno"], correct: 2, explanation: "RAID 5 exige un mínimo de 3 discos." },
+                    { q: "¿Qué capacidad útil tienen cuatro discos de 4 TB en RAID 5 aproximadamente?", options: ["16 TB", "8 TB", "12 TB", "4 TB"], correct: 2, explanation: "Fórmula RAID 5: (N − 1) × capacidad = (4 − 1) × 4 TB = 12 TB útiles." },
+                    { q: "¿Qué nivel combina distribución de datos y espejo?", options: ["RAID 5", "RAID 1", "RAID 0", "RAID 10"], correct: 3, explanation: "RAID 10 (1+0) une parejas en espejo (RAID 1) mediante striping (RAID 0)." },
+                    { q: "¿Cuál es el mínimo de discos en RAID 10?", options: ["Cinco", "Tres", "Cuatro", "Dos"], correct: 2, explanation: "RAID 10 requiere al menos 4 discos." },
+                    { q: "¿Qué nivel ofrece el 100 % de capacidad bruta con discos iguales, sin redundancia?", options: ["RAID 0", "RAID 1", "RAID 5", "RAID 10"], correct: 0, explanation: "RAID 0 suma toda la capacidad de los discos sin reservar espacio para redundancia." },
+                    { q: "¿Qué es un RAID degradado?", options: ["Un backup fuera de la oficina", "Un conjunto que ha sufrido un fallo permitido y sigue funcionando", "Un conjunto que no puede reconocer ningún disco", "Una máquina virtual sin memoria"], correct: 1, explanation: "Sigue operativo tras perder un disco permitido, pero sin margen ante un segundo fallo hasta reconstruirlo." },
+                    { q: "¿Qué herramienta se menciona para RAID por software en Linux y cuál en Windows?", options: ["mdadm en Linux y Storage Spaces en Windows", "Docker Compose y vCenter", "Guest Additions y vMotion", "rsync y Veeam"], correct: 0, explanation: "mdadm gestiona arrays RAID por software en Linux y Storage Spaces en Windows." },
+                    { q: "¿Para qué se utilizan S.M.A.R.T. y Synology DSM?", options: ["S.M.A.R.T. monitoriza el estado de salud de los discos y DSM administra NAS Synology", "Para crear imágenes Docker y Kubernetes", "Para editar archivos XML y XSD", "Para configurar redes Wi-Fi WPA3"], correct: 0, explanation: "S.M.A.R.T. detecta sectores reasignados/errores y DSM facilita gestionar el RAID en NAS Synology." }
+                ]
+            },
+            4: {
+                id: 4,
+                unit: "Unidad 6 · Copias de Seguridad",
+                colorGroup: "backup",
+                title: "Backups, Regla 3-2-1, Snapshots y RTO (Test 4)",
+                questions: [
+                    { q: "¿Para qué sirve una copia de seguridad (backup)?", options: ["Para distribuir CPU entre máquinas", "Para restaurar datos tras un incidente", "Para ejecutar un contenedor", "Para aumentar la velocidad de una red"], correct: 1, explanation: "Permite recuperar datos íntegros tras borrados, fallos hardware o ataques de ransomware." },
+                    { q: "¿Qué ventaja principal tiene una copia local frente a una en la nube?", options: ["Siempre permanece fuera del edificio", "Se actualiza sin almacenamiento", "Nunca se ve afectada por robos", "Puede restaurarse rápidamente sin depender de Internet"], correct: 3, explanation: "Las copias en USB, NAS o servidor local ofrecen alta velocidad y no dependen de la conexión WAN." },
+                    { q: "¿Qué caracteriza a una copia off-site?", options: ["Se ejecuta como un contenedor", "Se mantiene solo en memoria RAM", "Se guarda fuera de la ubicación principal", "Se guarda solo en el mismo disco"], correct: 2, explanation: "Protege los datos frente a incendios, inundaciones o robos en la sede principal." },
+                    { q: "¿Qué limitación puede tener un backup en la nube?", options: ["Depende de la conexión a Internet y puede tener costes de almacenamiento", "Impide recuperar archivos", "Necesita siempre un disco RAID 0", "No permite datos fuera de la oficina"], correct: 0, explanation: "El ancho de banda condiciona los tiempos de subida y restauración masiva." },
+                    { q: "¿Qué significa el 2 de la regla 3-2-1?", options: ["Dos contenedores por imagen", "Dos hipervisores instalados", "Dos copias en el mismo disco", "Dos tipos de soporte diferentes"], correct: 3, explanation: "Regla 3-2-1: 3 copias totales, 2 tipos de soporte distintos y 1 copia off-site." },
+                    { q: "¿Qué significa el 1 de la regla 3-2-1?", options: ["Un único archivo de respaldo", "Un disco para todas las copias", "Una copia fuera de la ubicación principal", "Una sola unidad RAID"], correct: 2, explanation: "Al menos una copia debe almacenarse fuera de la ubicación física principal." },
+                    { q: "¿Qué herramienta Linux permite copiar solo cambios entre archivos y qué protocolo seguro puede usar por red?", options: ["rsync utilizando SSH", "mdadm utilizando HTTP", "vMotion utilizando FTP", "Docker utilizando Telnet"], correct: 0, explanation: "rsync transfiere diferencias de bloques y cifra el envío en red mediante SSH." },
+                    { q: "¿Qué herramienta se utiliza para respaldar máquinas virtuales y servidores con copias completas e incrementales?", options: ["vMotion", "Veeam", "Docker Hub", "VirtualBox Guest Additions"], correct: 1, explanation: "Veeam realiza backups completos e incrementales de servidores y VMs." },
+                    { q: "¿Qué tipo de copia almacena solo los cambios respecto a una copia anterior?", options: ["Espejo RAID 1", "Migración en caliente", "Imagen Docker", "Incremental"], correct: 3, explanation: "La copia incremental guarda únicamente lo modificado desde el último backup." },
+                    { q: "¿Qué riesgo tiene confiar solo en la sincronización de archivos (OneDrive, Google Drive, Dropbox)?", options: ["Un borrado o cifrado por malware puede propagarse entre dispositivos", "No permite trabajar en equipo", "No almacena archivos fuera de línea", "Los documentos nunca se actualizan"], correct: 0, explanation: "La sincronización replica cambios en tiempo real, incluidos borrados accidentales." },
+                    { q: "¿Qué es un snapshot?", options: ["Un sistema de contenedores", "Una captura rápida del estado en un momento concreto", "Un conjunto de discos en paridad", "Una copia off-site independiente por definición"], correct: 1, explanation: "Permite revertir una VM o sistema de archivos a un punto anterior antes de un cambio." },
+                    { q: "¿Por qué un snapshot no sustituye una copia de seguridad independiente?", options: ["Siempre requiere Internet", "Solo se crea en RAID 0", "No permite volver a estados anteriores", "Depende del almacenamiento de origen y puede perderse si este falla"], correct: 3, explanation: "Si el datastore o disco de origen se daña, se pierden tanto la VM como sus snapshots." },
+                    { q: "¿Qué debe verificarse periódicamente en un sistema de backup?", options: ["Que las VMs tienen idéntica memoria", "Que los discos tienen el mismo nombre", "Que las copias se pueden restaurar correctamente", "Que todos los archivos se sincronizan al instante"], correct: 2, explanation: "Realizar pruebas de restauración garantiza que las copias son legibles y funcionales." },
+                    { q: "¿Qué indica RTO?", options: ["Cantidad de discos de un RAID", "Identificador único de un contenedor", "Tiempo objetivo de recuperación del servicio", "Tipo de hipervisor alojado"], correct: 2, explanation: "RTO (Recovery Time Objective) define el tiempo máximo tolerable para restablecer un servicio tras una caída." },
+                    { q: "¿Qué se recomienda tras fallar un disco en un RAID redundante?", options: ["Sustituirlo y reconstruir el conjunto cuanto antes", "Desactivar la monitorización", "Esperar al fallo de los demás discos", "Eliminar las copias externas"], correct: 0, explanation: "En estado degradado no hay tolerancia a un segundo fallo hasta completar el rebuild." }
+                ]
+            },
+            5: {
+                id: 5,
+                unit: "Unidad 4 y 6 · Sistemas de Archivos",
+                colorGroup: "backup",
+                title: "Particionado, Sistemas de Archivos y Montaje (Test 5)",
+                questions: [
+                    { q: "¿Qué sistema de archivos se recomienda como estándar maduro para entornos Linux generales?", options: ["EXT4", "NTFS", "APFS", "FAT16"], correct: 0, explanation: "EXT4 es el sistema de archivos equilibrado por defecto en la mayoría de distribuciones Linux." },
+                    { q: "¿Qué sistema de archivos es nativo de Windows y cuál es nativo de macOS?", options: ["NTFS para Windows y APFS para macOS", "EXT4 para Windows y XFS para macOS", "exFAT para Windows y ZFS para macOS", "Btrfs para Windows y NTFS para macOS"], correct: 0, explanation: "NTFS es el estándar de Windows y APFS (optimizado para SSD con snapshots/clones) el de Apple." },
+                    { q: "¿Qué sistema de archivos se recomienda para discos externos compartidos entre Windows, macOS y Linux?", options: ["exFAT", "EXT4", "APFS", "ZFS"], correct: 0, explanation: "exFAT ofrece compatibilidad multiplataforma sin el límite de 4 GB por archivo de FAT32." },
+                    { q: "¿Qué sistemas de archivos Copy-on-Write (CoW) integran checksums de integridad, snapshots y gestión avanzada de volúmenes?", options: ["ZFS y Btrfs", "FAT32 y exFAT", "ISO9660 y UDF", "NTFS y FAT16"], correct: 0, explanation: "ZFS (zpool, RAIDZ, scrubs) y Btrfs (subvolúmenes, send/receive) previenen la corrupción silenciosa (bit rot)." },
+                    { q: "¿Qué esquema de particiones exige UEFI moderno y cuántas particiones permite sin trucos?", options: ["GPT, soportando discos >2 TB y más de 4 particiones primarias (hasta 128)", "MBR, limitado a 2 TB y 4 particiones primarias", "FAT12", "SWAP"], correct: 0, explanation: "UEFI + GPT requiere además una partición EFI System Partition (ESP) de ~100–300 MB en FAT32." },
+                    { q: "¿Qué ocurre en Linux cuando desmontas un disco con 'umount /mnt/disco'?", options: ["El directorio /mnt/disco sigue existiendo, pero el contenido del disco deja de ser visible en él", "Se borran todos los archivos del disco", "Se formatea la partición", "Se apaga el equipo"], correct: 0, explanation: "Montar asocia un dispositivo físico a un directorio lógico dentro del árbol único '/'." },
+                    { q: "¿Qué ventaja aporta LVM (Logical Volume Manager) en servidores Linux como RHEL?", options: ["Permite ampliar o reducir volúmenes lógicos (LV) en caliente sin reparticionar físicamente", "Convierte discos HDD en NVMe", "Sustituye a la memoria RAM", "Crea contenedores Docker automáticamente"], correct: 0, explanation: "LVM abstrae el almacenamiento físico en PV, VG y LV." },
+                    { q: "¿Por qué es FALSO el mito «Formatear un disco borra los datos para siempre»?", options: ["Porque un formateo rápido solo rehace metadatos/índices; se requiere sobrescritura, TRIM o cifrado + destrucción de claves", "Porque ningún disco puede borrarse jamás", "Porque formatear duplica los datos", "Porque solo borra los nombres en mayúsculas"], correct: 0, explanation: "Los bloques de datos siguen siendo recuperables con herramientas forenses tras un formato rápido." },
+                    { q: "¿Por qué sigue siendo útil el espacio de intercambio (swap) incluso en equipos con mucha memoria RAM?", options: ["Permite la hibernación, absorbe picos de memoria y evita que el kernel mate procesos críticos ante presión de RAM", "Aumenta la frecuencia en GHz de la CPU", "Sustituye a la partición EFI", "Sirve para guardar imágenes ISO"], correct: 0, explanation: "Eliminar por completo el swap puede comprometer la estabilidad bajo picos puntuales de carga." },
+                    { q: "¿Qué herramienta gráfica Live se usa en Linux para crear, redimensionar y formatear particiones?", options: ["GParted", "Wireshark", "Nmap", "Zabbix"], correct: 0, explanation: "GParted ofrece gestión visual de tablas de particiones y sistemas de archivos." },
+                    { q: "¿Qué utilidad CLI de Windows gestiona discos y particiones, y qué herramienta nativa cifra volúmenes?", options: ["diskpart y BitLocker", "lsblk y mdadm", "parted y LUKS", "fdisk y rsync"], correct: 0, explanation: "diskpart administra volúmenes por consola en Windows y BitLocker cifra unidades." },
+                    { q: "¿Qué diferencia fundamental tiene el RAID por hardware frente al RAID por software?", options: ["El RAID por hardware utiliza una controladora dedicada; el RAID por software lo gestiona el sistema operativo", "El RAID por hardware solo funciona en la nube", "El RAID por software no admite paridad", "No existe diferencia alguna"], correct: 0, explanation: "La controladora dedicada libera ciclos de CPU al servidor." },
+                    { q: "¿Qué es 'scrub' en sistemas de archivos ZFS?", options: ["Una verificación periódica que lee todos los bloques, comprueba sus checksums y repara errores usando la redundancia", "Un comando para borrar snapshots", "Una herramienta de Windows", "Un tipo de cable de red"], correct: 0, explanation: "Mantiene la integridad de datos frente al deterioro silencioso (bit rot)." },
+                    { q: "¿Qué sistema de archivos destaca en Linux por su alto rendimiento con archivos de gran tamaño?", options: ["XFS", "FAT16", "ISO9660", "UDF"], correct: 0, explanation: "XFS es muy utilizado en servidores empresariales con ficheros grandes y bases de datos." },
+                    { q: "¿Qué cantidad de espacio libre de colchón recomienda dejar el temario en el SSD del sistema?", options: ["Un colchón del 30–40 % libre para swap, temporales y actualizaciones", "0 % libre", "Al menos 95 % vacío", "Exactamente 10 MB"], correct: 0, explanation: "Garantiza el rendimiento del SSD NVMe y espacio para actualizaciones del sistema." }
+                ]
+            },
+            6: {
+                id: 6,
+                unit: "Unidad 6 · Virtualización",
+                colorGroup: "virt",
+                title: "Hipervisores Tipo 1/2, VMware y Proxmox VE (Test 6)",
+                questions: [
+                    { q: "¿Qué es una máquina virtual (VM)?", options: ["Un disco físico exclusivo de RAID", "Una copia de seguridad externa", "Un archivo de instrucciones Docker", "Un sistema independiente ejecutado con recursos virtuales"], correct: 3, explanation: "Cada VM emula hardware completo y ejecuta su propio sistema operativo y kernel." },
+                    { q: "¿Qué significa 'host' en virtualización?", options: ["Un protocolo de sincronización", "El nombre de una copia incremental", "El equipo físico anfitrión", "Un conjunto de imágenes Docker"], correct: 2, explanation: "El host aporta los recursos físicos (CPU, RAM, disco, red) repartidos por el hipervisor." },
+                    { q: "¿Qué función desempeña un hipervisor?", options: ["Comprimir imágenes Docker", "Asignar recursos y aislar máquinas virtuales", "Crear la paridad de RAID 5", "Sincronizar carpetas personales"], correct: 1, explanation: "El hipervisor planifica el acceso al hardware y mantiene aisladas las VMs." },
+                    { q: "¿Dónde se instala un hipervisor de tipo 1 (bare metal)?", options: ["Directamente sobre el hardware", "Sobre una aplicación de ofimática", "Dentro de un navegador web", "Como un archivo en Google Drive"], correct: 0, explanation: "Se ejecuta directamente sobre el hardware físico sin sistema operativo anfitrión intermedio." },
+                    { q: "¿Dónde se ejecuta un hipervisor de tipo 2 (alojado)?", options: ["Solo dentro de un NAS", "Directamente dentro del firmware del disco", "Sobre un sistema operativo anfitrión", "Siempre como servicio de Docker"], correct: 2, explanation: "Corre como una aplicación más sobre Windows, Linux o macOS." },
+                    { q: "¿Cuál es un ejemplo de hipervisor de tipo 2?", options: ["VirtualBox", "Hyper-V Server", "VMware ESXi", "Proxmox VE"], correct: 0, explanation: "Oracle VirtualBox y VMware Workstation son hipervisores de tipo 2." },
+                    { q: "¿Qué ventajas aporta la virtualización a una empresa?", options: ["Ahorro de hardware y energía, mejor aprovechamiento, aislamiento y continuidad de servicio", "Garantizar que ningún software falle nunca", "Eliminar por completo las copias de seguridad", "Sustituir la conexión a Internet"], correct: 0, explanation: "Consolida múltiples servidores lógicos en pocos hosts físicos." },
+                    { q: "¿Qué aporta el aislamiento entre máquinas virtuales?", options: ["Separar servicios que se ejecutan en el mismo host", "Obligar a que todas compartan un solo sistema operativo", "Eliminar el uso de discos virtuales", "Convertir automáticamente VMs en imágenes Docker"], correct: 0, explanation: "Un fallo o compromiso en una VM no afecta directamente a las demás." },
+                    { q: "¿Qué herramienta administra de forma centralizada entornos VMware?", options: ["rsync", "vCenter", "DSM", "Docker Hub"], correct: 1, explanation: "VMware vCenter gestiona múltiples hosts ESXi, clústeres y VMs desde una consola única." },
+                    { q: "¿Para qué sirve vMotion?", options: ["Para crear un espejo RAID", "Para construir una imagen Docker", "Para mover una VM entre hosts sin detenerla", "Para ejecutar copias con rsync"], correct: 2, explanation: "Permite realizar mantenimiento en servidores físicos sin interrumpir el servicio de las VMs." },
+                    { q: "¿Qué busca la alta disponibilidad (HA) en entornos virtualizados?", options: ["Reducir interrupciones recuperando VMs en otro host cuando falla uno", "Impedir cualquier actualización del sistema", "Eliminar las máquinas virtuales de respaldo", "Guardar siempre los datos en RAID 0"], correct: 0, explanation: "Reinicia automáticamente las VMs afectadas en nodos sanos del clúster." },
+                    { q: "¿Qué tecnologías permiten acelerar virtualización desde la CPU?", options: ["Intel VT-x y AMD-V", "Docker Hub y Compose", "SSH y RTO", "RAID 0 y RAID 1"], correct: 0, explanation: "Son las extensiones hardware del procesador que deben habilitarse en UEFI/BIOS." },
+                    { q: "¿Qué aportan Guest Additions y VMware Tools?", options: ["Mejor integración, controladores, ratón, pantalla y rendimiento de la VM", "Creación de Dockerfiles", "Copias fuera de la oficina", "Paridad para RAID 5"], correct: 0, explanation: "Se instalan dentro del SO invitado para optimizar gráficos, red, portapapeles y apagado." },
+                    { q: "¿Qué solución incluye KVM y LXC?", options: ["OneDrive", "Synology DSM", "Proxmox VE", "Veeam"], correct: 2, explanation: "Proxmox VE integra KVM (máquinas virtuales completas) y LXC (contenedores ligeros de Linux)." },
+                    { q: "¿Para qué utiliza Proxmox KVM y para qué utiliza LXC?", options: ["KVM para virtualización de máquinas completas y LXC para contenedores ligeros", "KVM para backups y LXC para Wi-Fi", "KVM para Windows y LXC para RAID 5", "Ambos son protocolos DNS"], correct: 0, explanation: "KVM virtualiza sistemas completos y LXC ejecuta entornos Linux compartiendo el kernel." }
+                ]
+            },
+            7: {
+                id: 7,
+                unit: "Unidad 6 · Contenedores y Docker",
+                colorGroup: "virt",
+                title: "Docker, Dockerfile, Compose y Microservicios (Test 7)",
+                questions: [
+                    { q: "¿Qué es un contenedor?", options: ["Un disco de almacenamiento en espejo", "Un respaldo remoto completo", "Una VM con kernel propio obligatorio", "Un entorno que empaqueta una aplicación y sus dependencias"], correct: 3, explanation: "Empaqueta código, librerías y configuración para ejecutarse igual en cualquier entorno." },
+                    { q: "¿Qué comparten los contenedores de un mismo host?", options: ["Una controladora RAID física", "Una copia de seguridad individual obligatoria", "El kernel independiente de cada contenedor", "El kernel del anfitrión"], correct: 3, explanation: "No incluyen un kernel completo propio, sino que comparten el del sistema anfitrión." },
+                    { q: "¿Qué distingue habitualmente a un contenedor frente a una máquina virtual?", options: ["Menor consumo de recursos y arranque más rápido", "Necesidad de un kernel completo propio", "Mayor tamaño en todos los casos", "Imposibilidad de ejecutar microservicios"], correct: 0, explanation: "Al compartir el kernel del host, los contenedores pesan poco y arrancan en milisegundos/segundos." },
+                    { q: "¿Qué función principal cumple Docker?", options: ["Migrar VMs con vMotion", "Reconstruir discos RAID", "Monitorizar sectores S.M.A.R.T.", "Crear, distribuir y ejecutar contenedores"], correct: 3, explanation: "Docker estandariza la creación, distribución y ejecución de contenedores." },
+                    { q: "¿Qué es un Dockerfile?", options: ["Un informe de restauración", "Una copia incremental de una VM", "Un registro de sectores dañados", "Un archivo de instrucciones para construir una imagen"], correct: 3, explanation: "Define paso a paso la imagen base, dependencias, archivos y comando de inicio." },
+                    { q: "¿Qué es una imagen Docker y qué es un contenedor respecto a ella?", options: ["La imagen es una plantilla para iniciar contenedores; el contenedor es una instancia en ejecución de esa imagen", "Son exactamente lo mismo", "La imagen es un disco RAID y el contenedor un backup", "El contenedor es el archivo de texto y la imagen es el servidor"], correct: 0, explanation: "De una misma imagen inmutable pueden ejecutarse múltiples contenedores independientes." },
+                    { q: "¿Cuál es el orden correcto de creación en Docker?", options: ["Contenedor, Dockerfile, imagen", "Imagen, contenedor, Dockerfile", "Dockerfile, imagen, contenedor", "Dockerfile, contenedor, imagen"], correct: 2, explanation: "Flujo fundamental: Dockerfile → imagen → contenedor." },
+                    { q: "¿Dónde se pueden obtener imágenes oficiales de contenedores?", options: ["Docker Hub", "vCenter", "Storage Spaces", "S.M.A.R.T."], correct: 0, explanation: "Docker Hub es el repositorio público oficial de imágenes." },
+                    { q: "¿Para qué sirve Docker Compose?", options: ["Gestionar aplicaciones de varios contenedores", "Crear el kernel del anfitrión", "Administrar hipervisores de tipo 1", "Monitorizar físicamente discos"], correct: 0, explanation: "Permite definir y levantar aplicaciones multicontenedor mediante un fichero YAML." },
+                    { q: "¿Qué permite Dev Containers de VS Code?", options: ["Desarrollar en un entorno de contenedor manteniendo entornos coherentes", "Reparar automáticamente un RAID", "Reemplazar el kernel de cada VM", "Gestionar controladoras dedicadas"], correct: 0, explanation: "Elimina diferencias de versiones entre los equipos de los desarrolladores." },
+                    { q: "¿Qué son los microservicios?", options: ["Máquinas físicas unidas por espejo", "Discos repartidos por paridad", "Copias completas realizadas a diario", "Servicios pequeños e independientes que componen una aplicación mayor"], correct: 3, explanation: "Docker favorece la portabilidad y despliegue de arquitecturas basadas en microservicios." },
+                    { q: "¿Qué comando muestra los contenedores en ejecución y cuál muestra las imágenes disponibles?", options: ["'docker ps' muestra contenedores activos y 'docker images' muestra imágenes", "'docker logs' y 'docker build'", "'docker run' y 'docker compose'", "'ps aux' y 'lsblk'"], correct: 0, explanation: "docker ps lista contenedores corriendo y docker images las plantillas locales." },
+                    { q: "¿Qué comando permite construir una imagen Docker a partir del directorio actual y cuál ejecuta un contenedor de forma interactiva?", options: ["'docker build -t nombre .' y 'docker run -it nombre'", "'docker ps' y 'docker logs'", "'docker compose up -d' y 'docker images'", "'tar -czvf' y 'chmod 755'"], correct: 0, explanation: "docker build -t etiqueta la imagen y docker run -it abre sesión interactiva." },
+                    { q: "¿Qué comando consulta los registros de un contenedor y cuál inicia servicios Compose en segundo plano?", options: ["'docker logs CONTENEDOR' y 'docker compose up -d'", "'docker images' y 'docker ps'", "'docker build' y 'docker run'", "'journalctl' y 'systemctl'"], correct: 0, explanation: "docker logs muestra la salida del contenedor y -d ejecuta Compose en modo detached." },
+                    { q: "¿Por qué los contenedores tienen menor aislamiento que las VMs y cómo se usa Docker en Windows/macOS?", options: ["Porque comparten el kernel del anfitrión; en Windows/macOS se usa apoyándose habitualmente en una VM Linux auxiliar", "Porque usan controladoras RAID propias; no funciona en Windows ni macOS", "Porque tienen su propio kernel independiente", "Solo funcionan en servidores NAS"], correct: 0, explanation: "Al compartir núcleo el aislamiento es menor que una VM; Docker Desktop usa una VM Linux ligera (como WSL 2)." }
+                ]
+            },
+            8: {
+                id: 8,
+                unit: "Unidad 2 · Comandos y Procesos Linux",
+                colorGroup: "emerald",
+                title: "Terminal Linux, Archivos, Permisos y Procesos (Test 8)",
+                questions: [
+                    { q: "¿Qué orden lógico siguen los comandos básicos de navegación en la terminal Linux?", options: ["pwd (ubicación) → ls (listar) → cd (moverse) → cat o less (leer archivos)", "rm → format → shutdown → ping", "tar → kill → top → cd", "mkdir → chmod → chown → reboot"], correct: 0, explanation: "Es el flujo natural de exploración en entornos de servidor sin interfaz gráfica." },
+                    { q: "¿Qué comando lee un archivo largo de forma paginada sin saturar la pantalla?", options: ["less (avanza con espacio, retrocede con b y sale con q)", "cat", "pwd", "mkdir"], correct: 0, explanation: "cat vuelca todo el contenido de golpe; less permite navegar cómodamente por logs extensos." },
+                    { q: "¿Qué variantes de 'ls' muestran respectivamente tamaños legibles, archivos ocultos y orden por fecha con los más recientes al final?", options: ["ls -lh, ls -a y ls -lrt", "ls -p, ls -k y ls -z", "ls -rm, ls -cp y ls -mv", "ls -u, ls -g y ls -o"], correct: 0, explanation: "Muy útiles para auditar logs recientes (.bashrc, etc.) en servidores." },
+                    { q: "¿Qué ocurre en Linux al borrar un fichero con 'rm' y cómo prevenir borrados accidentales?", options: ["Elimina los datos directamente sin papelera; se recomienda usar 'rm -i' o definir alias rm='rm -i'", "Lo mueve a la Papelera de reciclaje durante 30 días", "Crea una copia en /tmp", "Solo oculta el archivo"], correct: 0, explanation: "rm borra directamente en el sistema de archivos; -i solicita confirmación." },
+                    { q: "¿Qué comando crea carpetas padre si no existen y cuál empaqueta conservando permisos?", options: ["mkdir -p y tar -czvf", "cd -p y zip -r", "cp -i y mv -f", "cat -n y less -a"], correct: 0, explanation: "mkdir -p crea rutas anidadas completas y tar preserva permisos y propietarios." },
+                    { q: "¿Qué es un PID en Linux?", options: ["Process ID: el identificador numérico único de cada proceso en ejecución", "Primary Interface Disk", "Packet Internet Data", "Personal Input Device"], correct: 0, explanation: "Todo programa o servicio en ejecución recibe un PID único del kernel." },
+                    { q: "¿Qué tres tipos de procesos distingue el temario?", options: ["Interactivos, de fondo (daemons como sshd/cron) e hijos", "Primarios, secundarios y terciarios", "Locales, remotos y virtuales", "Activos, borrados y comprimidos"], correct: 0, explanation: "Los daemons operan en segundo plano sin intervención interactiva directa." },
+                    { q: "¿Qué diferencia hay entre 'ps aux', 'top', 'htop' y 'pstree -p'?", options: ["ps muestra instantánea estática, top tiempo real, htop versión interactiva visual y pstree la jerarquía padre-hijo", "Todos hacen exactamente lo mismo", "ps es para Windows y htop para macOS", "pstree borra procesos"], correct: 0, explanation: "En htop F6 ordena y F9 finaliza procesos; en top k mata por PID y q sale." },
+                    { q: "¿Qué comando busca procesos por nombre devolviendo solo su PID?", options: ["pgrep", "ps -only", "pstree", "uptime"], correct: 0, explanation: "pgrep agiliza obtener el PID de un servicio sin filtrar manualmente." },
+                    { q: "¿Qué hacen 'nice' / 'renice' y qué rango de valores utilizan?", options: ["Cambian la prioridad de ejecución de un proceso (0 = normal, -20 = máxima prioridad, +19 = mínima)", "Cambian el nombre del usuario", "Miden la velocidad de red", "Comprimen archivos"], correct: 0, explanation: "Permiten ajustar qué procesos reciben más atención del planificador de CPU." },
+                    { q: "¿Qué diferencia hay entre 'kill PID' y 'kill -9 PID'?", options: ["kill PID envía SIGTERM para cierre ordenado; kill -9 envía SIGKILL forzado como último recurso sin liberar recursos limpiamente", "kill -9 reinicia el equipo", "kill PID borra el programa del disco", "No hay diferencia"], correct: 0, explanation: "Siempre debe intentarse primero kill PID antes de recurrir a SIGKILL (-9)." },
+                    { q: "¿Qué muestra el comando 'uptime'?", options: ["Cuánto tiempo lleva encendido el sistema, usuarios conectados y la carga promedio (load average)", "El espacio libre en disco", "La dirección IP", "Los módulos del kernel"], correct: 0, explanation: "Permite comprobar rápidamente la estabilidad y carga media del servidor." },
+                    { q: "¿Qué permisos otorga 'chmod 755 script.sh'?", options: ["rwxr-xr-x (propietario todo; grupo y otros lectura y ejecución)", "rwx------ (solo propietario)", "rw-r--r-- (nadie puede ejecutar)", "rwxrwxrwx (todos pueden modificarlo)"], correct: 0, explanation: "7 = 4+2+1 (rwx), 5 = 4+0+1 (r-x)." },
+                    { q: "¿Qué hace el operador de tubería '|' (ej. 'ls -l | less' o 'ps aux | grep firefox')?", options: ["Conecta la salida estándar del primer comando como entrada estándar del segundo", "Ejecuta ambos comandos por separado sin relación", "Borra la pantalla", "Guarda el resultado en un archivo"], correct: 0, explanation: "Las tuberías permiten encadenar utilidades para filtrar y paginar resultados." },
+                    { q: "¿Dónde se almacenan los registros del sistema (logs) y los dispositivos en Linux?", options: ["/var/log para registros y /dev para dispositivos", "/etc para logs y /home para dispositivos", "/tmp para configuración y /bin para usuarios", "/boot para vídeos y /proc para música"], correct: 0, explanation: "Conocer el estándar FHS agiliza el diagnóstico en cualquier distribución." }
+                ]
+            },
+            9: {
+                id: 9,
+                unit: "Unidad 1, 3 y 4 · Hardware, UEFI y Despliegue",
+                colorGroup: "emerald",
+                title: "Requisitos, UEFI, Rufus/Ventoy, PXE y Cloud-Init (Test 9)",
+                questions: [
+                    { q: "¿Qué diferencia práctica existe entre requisitos mínimos y recomendados de un SO?", options: ["Los mínimos solo garantizan que el sistema arranque; los recomendados aseguran fluidez en multitarea real", "Los mínimos son más exigentes", "Los recomendados solo aplican a servidores", "Son idénticos"], correct: 0, explanation: "Con especificaciones mínimas (ej. 4 GB RAM y HDD) un IDE o navegador moderno sufrirá cuellos de botella." },
+                    { q: "¿Qué cantidades de RAM recomienda el temario según el uso?", options: ["4 GB arranque básico, 8 GB escritorio moderno, 16 GB+ para multitarea real, VMs o IDEs pesados", "512 MB para virtualización", "64 MB para Windows 11", "La RAM no influye"], correct: 0, explanation: "Dimensionar adecuadamente la RAM evita el uso excesivo de swap." },
+                    { q: "¿Qué requisitos hardware/firmware exige Windows 11?", options: ["UEFI, Secure Boot, TPM 2.0 y CPU soportada", "BIOS Legacy y MBR", "Disquetera y puerto serie", "Dos tarjetas gráficas"], correct: 0, explanation: "TPM 2.0 y Secure Boot garantizan el arranque confiable y el cifrado." },
+                    { q: "¿Qué modo de controladora de almacenamiento se recomienda ajustar en UEFI antes de instalar?", options: ["AHCI (si está en RAID/Intel RST algunos instaladores no ven el SSD sin driver extra)", "IDE antiguo", "CSM Legacy", "FAT12"], correct: 0, explanation: "Cambiar a AHCI suele resolver problemas de detección de unidades NVMe/SATA." },
+                    { q: "¿Qué utilidad integrada en equipos Dell permite diagnosticar RAM, disco y gráficos antes de arrancar el SO?", options: ["ePSA (accesible desde el menú F12)", "GParted", "Wireshark", "vMotion"], correct: 0, explanation: "Descarta fallos físicos de hardware antes de iniciar la instalación." },
+                    { q: "¿Qué herramientas se utilizan para crear USBs de instalación arrancables y qué ventaja aporta Ventoy?", options: ["Rufus y Ventoy; Ventoy permite copiar múltiples ISOs directamente sin reformatear cada vez", "Paint y VLC", "mdadm y rsync", "Nmap y Zabbix"], correct: 0, explanation: "Ventoy soporta más de 200 ISOs, UEFI, Secure Boot y GPT." },
+                    { q: "¿Qué es PXE (Preboot Execution Environment)?", options: ["Un estándar que permite arrancar e instalar sistemas operativos por red (DHCP + TFTP) en despliegues masivos", "Un cable HDMI", "Un protocolo Wi-Fi", "Una licencia OEM"], correct: 0, explanation: "Es la base de soluciones corporativas como WDS, FOG Project y MAAS." },
+                    { q: "¿Qué es 'cloud-init' en entornos cloud y virtualización?", options: ["El estándar que personaliza automáticamente instancias al primer arranque mediante archivos YAML (usuarios, paquetes, runcmd)", "Un antivirus doméstico", "Un formato de audio", "Una partición de Windows"], correct: 0, explanation: "Compatible con AWS, Azure, Google Cloud y OpenStack." },
+                    { q: "¿Cuál es la secuencia completa de arranque en un equipo moderno?", options: ["Encendido → POST → UEFI → Bootloader (GRUB/Boot Manager) → Kernel + initramfs → systemd → Login", "Login → Kernel → POST → Encendido", "UEFI → Navegador → POST", "Kernel → UEFI → BIOS"], correct: 0, explanation: "Cada capa verifica e inicializa la siguiente." },
+                    { q: "¿En qué orden conviene instalar Windows y Linux en un equipo Dual Boot?", options: ["Primero Windows y después Linux, para que GRUB detecte Windows y configure el menú dual", "Primero Linux y después Windows", "No pueden convivir", "Es indiferente"], correct: 0, explanation: "Windows sobreescribe la entrada predeterminada de arranque ignorando Linux." },
+                    { q: "¿Por qué conviene desactivar 'Fast Startup' (Inicio rápido) de Windows en Dual Boot con Linux?", options: ["Porque deja la partición NTFS hibernada y bloqueada, impidiendo montarla en escritura segura desde Linux", "Porque borra Linux", "Porque apaga el ventilador", "No afecta en nada"], correct: 0, explanation: "Evita corrupción de datos en particiones compartidas." },
+                    { q: "¿Qué caso híbrido ejemplifica Android respecto a las licencias?", options: ["Base libre (AOSP sobre kernel Linux) combinada con servicios propietarios (GMS)", "Código 100% propietario sin Linux", "Licencia OEM de Microsoft", "Software exclusivo de servidores"], correct: 0, explanation: "Demuestra cómo modelos abiertos y propietarios conviven en la industria." },
+                    { q: "¿Qué comandos permiten inventariar hardware PCI y USB en Linux?", options: ["lspci y lsusb (además de inxi -F y lshw)", "pwd y cd", "chmod y chown", "tar y gzip"], correct: 0, explanation: "Permiten identificar chipsets exactos de Wi-Fi, GPU y controladoras." },
+                    { q: "¿Qué es el TCO (Total Cost of Ownership) al documentar la elección de un SO?", options: ["El coste total de propiedad durante su ciclo de vida (licencias, soporte, administración, formación y mantenimiento)", "La velocidad del procesador", "El tamaño del disco duro", "El número de puertos USB"], correct: 0, explanation: "Una decisión técnica profesional pondera compatibilidad, seguridad, soporte y TCO." },
+                    { q: "¿Qué comando regenera la configuración de GRUB tras editar '/etc/default/grub'?", options: ["sudo update-grub", "sudo apt update", "sudo lsblk", "sudo hostnamectl"], correct: 0, explanation: "Actualiza /boot/grub/grub.cfg de forma segura." }
+                ]
+            },
+            10: {
+                id: 10,
+                unit: "Unidad 5 y 7 · Redes, Seguridad y DevOps",
+                colorGroup: "emerald",
+                title: "DNS, Diagnóstico de Red, WPA3/VPN y Monitorización (Test 10)",
+                questions: [
+                    { q: "¿Cuáles son los tres niveles jerárquicos principales de servidores DNS?", options: ["Servidores raíz (13 conjuntos), servidores TLD (.com, .es) y servidores autoritativos", "Router, switch y cable", "HTTP, FTP y SSH", "CPU, RAM y SSD"], correct: 0, explanation: "La resolución traduce nombres de dominio a direcciones IP." },
+                    { q: "¿Qué direcciones IP corresponden a los servidores DNS públicos de Cloudflare, Google y Quad9?", options: ["1.1.1.1, 8.8.8.8 y 9.9.9.9", "127.0.0.1, 192.168.1.1 y 10.0.0.1", "255.255.255.0, 0.0.0.0 y 169.254.0.1", "172.16.0.1, 8.8.4.4 y 1.0.0.2"], correct: 0, explanation: "Alternativas rápidas y seguras frente al DNS por defecto del ISP." },
+                    { q: "¿Qué comandos se utilizan para consultar directamente registros DNS de un dominio?", options: ["nslookup y dig", "mkdir y tar", "chmod y chown", "ps y top"], correct: 0, explanation: "Permiten comprobar registros A, AAAA, MX, TXT y tiempos de respuesta DNS." },
+                    { q: "¿Cuándo se utiliza DHCP y cuándo IP estática?", options: ["DHCP automatiza la red en clientes; IP estática es imprescindible en servidores, NAS e impresoras", "IP estática solo en móviles y DHCP solo en servidores", "Ambos son protocolos de correo", "DHCP cifra el Wi-Fi"], correct: 0, explanation: "En Linux se configura con NetworkManager (nmcli / nmtui) o Netplan." },
+                    { q: "¿Qué función cumple cada una de las 4 herramientas universales de diagnóstico de red?", options: ["ping (conectividad/latencia), traceroute (ruta salto a salto), Wireshark (paquetes) y Nmap (puertos/servicios)", "Todas hacen lo mismo", "Wireshark crea RAID y Nmap formatea USB", "ping cifra correos"], correct: 0, explanation: "Combinadas permiten diagnosticar fallos físicos, de configuración o seguridad." },
+                    { q: "Si funciona 'ping 8.8.8.8' pero falla 'ping www.google.com', ¿dónde está el fallo?", options: ["En la resolución DNS (hay conectividad IP externa, pero no traduce nombres)", "El cable Ethernet está desenchufado", "La tarjeta de red está averiada", "El ordenador no tiene RAM"], correct: 0, explanation: "Prueba clásica de aislamiento por capas." },
+                    { q: "¿Qué nuevo protocolo incorpora WPA3 frente a WPA2?", options: ["SAE (Simultaneous Authentication of Equals), resistente a ataques de diccionario offline", "Telnet", "FTP", "WEP"], correct: 0, explanation: "WPA2 usaba AES-CCMP pero era vulnerable a KRACK y fuerza bruta offline sobre el handshake." },
+                    { q: "¿Por qué tener Wi-Fi WPA3 NO sustituye a una VPN ni a un Firewall en acceso remoto?", options: ["Porque WPA3 solo cifra el tramo Wi-Fi local, mientras la VPN cifra el túnel por Internet y el firewall filtra puertos/IPs", "Sí lo sustituye por completo", "Porque WPA3 no cifra nada", "Porque los firewalls solo funcionan sin Internet"], correct: 0, explanation: "La seguridad profesional exige defensa en profundidad por capas." },
+                    { q: "¿Qué tres tecnologías VPN se destacan en el temario?", options: ["WireGuard, OpenVPN e IPsec", "HTTP, SMTP y POP3", "EXT4, NTFS y APFS", "RAID 0, RAID 1 y RAID 5"], correct: 0, explanation: "Crean túneles cifrados seguros para conectar trabajadores o sedes remotas." },
+                    { q: "¿Qué comando configura el firewall UFW en Ubuntu para denegar todo tráfico entrante por defecto?", options: ["sudo ufw default deny incoming", "sudo ufw allow all", "sudo ping deny", "sudo chmod 000 /net"], correct: 0, explanation: "Aplica el principio de mínimo privilegio abriendo luego solo los puertos necesarios." },
+                    { q: "¿Qué función cumplen las VLANs y los sistemas IDS/IPS (como Snort)?", options: ["VLANs segmentan lógicamente la red para aislar tráfico; IDS/IPS detectan y bloquean intrusiones", "VLANs aumentan la capacidad del disco duro", "IDS/IPS crean máquinas virtuales", "Son formatos de imagen"], correct: 0, explanation: "Evitan movimientos laterales y detectan ataques en tiempo real." },
+                    { q: "¿Qué es Kubernetes y qué empresa lo originó?", options: ["Un orquestador estándar de contenedores creado por Google para escalar y autorreparar aplicaciones en producción", "Un editor de texto de Microsoft", "Un sistema de archivos de Apple", "Una licencia de software"], correct: 0, explanation: "Gestiona despliegues masivos de contenedores (AKS, EKS, GKE)." },
+                    { q: "¿Qué herramientas se utilizan para monitorización de infraestructura y visualización de métricas en producción?", options: ["Zabbix, Nagios y Grafana", "Rufus y Ventoy", "GParted y diskpart", "Paint y Word"], correct: 0, explanation: "Permiten supervisar CPU, RAM, disco, temperatura y lanzar alertas antes de que caiga el servicio." },
+                    { q: "¿Qué herramienta automatiza configuraciones y hardening de múltiples servidores sin instalar agentes mediante YAML?", options: ["Ansible", "Wireshark", "VirtualBox", "OneDrive"], correct: 0, explanation: "Ansible aplica infraestructura como código (IaC) sobre SSH." },
+                    { q: "¿Qué significan las siglas CI/CD en cultura DevOps?", options: ["Integración Continua y Entrega/Despliegue Continuo (automatizando pruebas y despliegues con GitHub Actions, GitLab CI o Jenkins)", "Control Interno de Discos", "Conexión Inalámbrica Directa", "Copia Incremental de Datos"], correct: 0, explanation: "Acelera entregas fiables uniendo desarrollo (Dev) y operaciones (Ops)." }
+                ]
+            },
+            // ================= LENGUAJES DE MARCAS · UNIDAD 6: XML, DTD Y XSD (TESTS 11 AL 15) =================
+            11: {
+                id: 11,
+                unit: "Marcas UD6 · Sesión 22 (Parte 1)",
+                colorGroup: "marks",
+                title: "Fundamentos de XML, Sintaxis y Prólogo (Preg. 1–15)",
+                questions: [
+                    { q: "¿Cuál es la finalidad principal de XML?", options: ["Comprimir archivos multimedia", "Describir, almacenar e intercambiar datos estructurados", "Ejecutar instrucciones del navegador", "Aplicar estilos visuales a una web"], correct: 1, explanation: "XML representa el significado y la organización de los datos mediante etiquetas, no su presentación visual." },
+                    { q: "¿Qué significan las siglas XML?", options: ["eXtended Media Language", "eXtensible Markup Language", "eXecutable Markup Logic", "eXternal Module Library"], correct: 1, explanation: "XML significa eXtensible Markup Language: lenguaje de marcado extensible." },
+                    { q: "¿Qué caracteriza especialmente las etiquetas de XML?", options: ["Solo pueden ser etiquetas HTML", "Deben escribirse siempre en mayúsculas", "Se definen según las necesidades de la información", "No admiten etiquetas anidadas"], correct: 2, explanation: "XML permite inventar nombres de etiquetas apropiados para los datos de cada proyecto." },
+                    { q: "¿Cuál de los siguientes fragmentos está bien anidado?", options: ["<a><b></a>", "<a><b></a></b>", "<a><b></b>", "<a><b></b></a>"], correct: 3, explanation: "El último elemento abierto debe ser el primero en cerrarse; en este caso se cierra b antes que a." },
+                    { q: "¿Qué ocurre si un XML utiliza <Cliente> para abrir y </cliente> para cerrar?", options: ["Es válido porque ignora mayúsculas", "No está bien formado: distingue mayúsculas y minúsculas", "Solo cambia la presentación", "El navegador corrige obligatoriamente el nombre"], correct: 1, explanation: "Cliente y cliente son nombres diferentes en XML, por lo que apertura y cierre no coinciden." },
+                    { q: "¿Qué requisito debe cumplir un documento XML respecto a su elemento raíz?", options: ["No incluir elementos hijos", "Incluir al menos dos raíces", "Utilizar obligatoriamente <html> como raíz", "Tener un único elemento raíz"], correct: 3, explanation: "Un documento XML debe tener un único elemento raíz que englobe toda la estructura." },
+                    { q: "¿Cuál de los siguientes fragmentos representa un elemento XML vacío correctamente cerrado?", options: ["<item>", "<item></otro>", "<item/>", "</item>"], correct: 2, explanation: "La forma autocerrada <item/> es una de las maneras válidas de representar un elemento vacío." },
+                    { q: "¿Cuál es la función de la declaración <?xml version=\"1.0\" encoding=\"UTF-8\"?>?", options: ["Indicar la versión de XML y la codificación usada", "Activar el procesamiento de JSON", "Declarar una clave primaria", "Definir el estilo de la página"], correct: 0, explanation: "La declaración informa al procesador de la versión de XML y de la codificación del documento." },
+                    { q: "¿Cuál es la codificación indicada en el prólogo del ejemplo del tema?", options: ["UTF-16LE", "ISO-8859-1", "UTF-8", "ASCII"], correct: 2, explanation: "El tema muestra expresamente encoding=\"UTF-8\" como ejemplo de prólogo." },
+                    { q: "¿Por qué son importantes las reglas estrictas de sintaxis de XML?", options: ["Porque hacen que XML dibuje la interfaz", "Porque permiten etiquetas sin cierre", "Porque evitan usar un editor", "Porque facilitan la interpretación coherente entre sistemas"], correct: 3, explanation: "Una sintaxis uniforme reduce ambigüedades en el intercambio y el procesamiento de datos." },
+                    { q: "¿Qué afirmación distingue mejor XML de HTML según el tema?", options: ["XML ejecuta JavaScript y HTML no", "HTML está orientado a estructurar contenido web y XML a describir datos", "HTML describe cualquier dato y XML solo imágenes", "Ambos obligan a usar las mismas etiquetas predefinidas"], correct: 1, explanation: "HTML aporta la estructura de los documentos web; XML permite definir etiquetas propias para describir información." },
+                    { q: "¿Qué ventaja se atribuye a JSON en el documento?", options: ["Siempre valida mediante XSD", "Es más ligero y se integra fácilmente con JavaScript", "Es obligatorio para FacturaE", "Sus etiquetas son personalizables"], correct: 1, explanation: "El tema destaca la sintaxis más ligera de JSON y su facilidad de uso en APIs y JavaScript." },
+                    { q: "¿Cuál es la relación entre XML y JSON expuesta en el tema?", options: ["Los dos son lenguajes de hojas de estilo", "JSON ha eliminado cualquier uso de XML", "XML solo existe dentro de JSON", "Son alternativas que conviven según las necesidades"], correct: 3, explanation: "JSON es muy común en APIs, mientras XML conserva usos donde los esquemas y la estructura formal son fundamentales." },
+                    { q: "¿Cuál de estos formatos se menciona como uso actual de XML?", options: ["Archivos .jpg exclusivamente", "Archivos .exe exclusivamente", "Archivos .mp3 exclusivamente", "Archivos .docx"], correct: 3, explanation: "Los formatos ofimáticos modernos, como DOCX, incluyen datos expresados en XML." },
+                    { q: "¿Qué tecnología citada en el tema utiliza un lenguaje basado en XML para gráficos vectoriales?", options: ["SVG", "MP3", "JPEG", "PNG"], correct: 0, explanation: "SVG es un lenguaje de gráficos vectoriales basado en XML." }
+                ]
+            },
+            12: {
+                id: 12,
+                unit: "Marcas UD6 · Sesión 22 y 23",
+                colorGroup: "marks",
+                title: "FacturaE, Herramientas XML y Bien Formado vs Válido (Preg. 16–30)",
+                questions: [
+                    { q: "¿Cuál es un escenario especialmente apropiado para XML según la unidad?", options: ["Un filtro fotográfico en tiempo real", "La animación de un botón con CSS", "Un sistema regulado que exige datos con estructura formal", "Un juego sin intercambio de datos"], correct: 2, explanation: "La validación estricta hace especialmente útil XML en intercambios administrativos y empresariales." },
+                    { q: "¿Qué representa el caso de FacturaE presentado en el tema?", options: ["Una hoja de cálculo de gastos personales", "Un ejemplo de facturación electrónica estructurada en XML", "Una biblioteca de JavaScript", "Una herramienta para diseñar CSS"], correct: 1, explanation: "FacturaE ejemplifica el empleo de XML con estructura normalizada en procedimientos de facturación electrónica." },
+                    { q: "¿Qué ventaja persigue el formato estructurado de facturas del ejemplo FacturaE?", options: ["Evitar cualquier control de importes", "Que cada organismo interprete datos distintos", "Eliminar la información del receptor", "Automatizar la lectura e intercambio coherente de facturas"], correct: 3, explanation: "Los campos normalizados permiten que sistemas diferentes procesen facturas de modo consistente." },
+                    { q: "¿Qué información se menciona en las facturas del caso de estudio?", options: ["Emisor, receptor, líneas de producto e impuestos", "Exclusivamente enlaces a webs", "Solo el color del logotipo", "Solo el nombre de un archivo PDF"], correct: 0, explanation: "El ejemplo relaciona la validación de facturas con los datos fiscales, el emisor, el receptor y las líneas de detalle." },
+                    { q: "¿Con qué tecnología se validan las reglas estructurales del ejemplo FacturaE?", options: ["SVG", "CSS Grid", "XSD", "JavaScript DOM"], correct: 2, explanation: "La unidad presenta XSD como el esquema utilizado para comprobar los datos y la estructura de las facturas." },
+                    { q: "¿Qué problema puede provocar escribir mal las mayúsculas en una etiqueta XML?", options: ["Un fallo al interpretar o importar el documento", "Únicamente la pérdida de comentarios", "Ninguno: las etiquetas se normalizan siempre", "Solo que cambie la fuente del texto"], correct: 0, explanation: "Al ser sensible a mayúsculas, una diferencia en el nombre de un elemento puede impedir el procesamiento." },
+                    { q: "¿Cuál de estas herramientas se recomienda para trabajar con XML?", options: ["Un programa de edición de audio", "Un reproductor de vídeo", "VS Code con XML Tools", "Un antivirus como editor XML"], correct: 2, explanation: "El material cita VS Code con una extensión de XML entre las herramientas adecuadas." },
+                    { q: "¿Qué programa profesional se menciona para editar y validar XML?", options: ["Paint", "VLC", "Oxygen XML Editor", "GIMP"], correct: 2, explanation: "Oxygen XML Editor es una herramienta profesional de edición y validación mencionada en el tema." },
+                    { q: "¿Cuál es el principal criterio para elegir entre JSON y XML según la explicación?", options: ["Utilizar XML solo en teléfonos antiguos", "Elegir siempre el que usa más símbolos", "Escoger JSON cuando se necesite un esquema XSD", "Valorar simplicidad de integración frente a exigencias de estructura y validación"], correct: 3, explanation: "El tema contrapone la ligereza de JSON con las posibilidades de XML para estructuras formales validadas." },
+                    { q: "Un sistema requiere que cada aplicación interprete los mismos campos de forma consistente. ¿Qué característica de XML es más útil?", options: ["La libre elección de colores", "La ejecución de bucles sin código adicional", "La generación automática de imágenes", "Su representación estructurada y la posibilidad de asociar esquemas"], correct: 3, explanation: "El marcado estructurado y los esquemas facilitan que los sistemas compartan una interpretación común de los datos." },
+                    { q: "¿Qué significa que un documento XML esté bien formado?", options: ["Que cumple las reglas básicas de sintaxis XML", "Que supera todas las reglas de negocio", "Que tiene obligatoriamente números y fechas", "Que siempre utiliza XSD"], correct: 0, explanation: "Bien formado se refiere a la sintaxis, como anidación, cierres y raíz única." },
+                    { q: "¿Qué significa que un XML sea válido respecto a un esquema?", options: ["Que no contiene atributos", "Que pesa menos de 1 MB", "Que se ve correctamente en pantalla", "Que cumple además las reglas establecidas por su DTD o XSD"], correct: 3, explanation: "La validez añade la comprobación de reglas estructurales y de tipos definidas externamente." },
+                    { q: "¿Puede un documento estar bien formado y no ser válido frente a su XSD?", options: ["No, porque todo XML incluye un XSD", "No, ambos términos son sinónimos", "Sí, puede tener sintaxis correcta y estructura incompatible con el esquema", "Sí, pero solo si contiene JSON"], correct: 2, explanation: "Un documento puede cerrar correctamente sus etiquetas y, aun así, omitir un campo obligatorio." },
+                    { q: "¿Qué significan las siglas DTD?", options: ["Digital Text Database", "Data Transfer Design", "Document Type Definition", "Document Table Display"], correct: 2, explanation: "DTD son las siglas de Document Type Definition, definición de tipo de documento." },
+                    { q: "¿Qué significan las siglas XSD?", options: ["XML Syntax Driver", "XML Style Document", "eXternal Structure Data", "XML Schema Definition"], correct: 3, explanation: "XSD significa XML Schema Definition: un sistema para definir y validar estructuras XML." }
+                ]
+            },
+            13: {
+                id: 13,
+                unit: "Marcas UD6 · Sesión 23 (Parte 1)",
+                colorGroup: "marks",
+                title: "Validación mediante DTD y XSD, Tipos y Restricciones (Preg. 31–45)",
+                questions: [
+                    { q: "¿Qué característica de DTD destaca el tema?", options: ["Solo valida archivos JSON", "Está escrito íntegramente en sintaxis XML", "Su sintaxis no es XML y su tipado es limitado", "Permite todos los tipos de fecha de XSD"], correct: 2, explanation: "DTD utiliza una sintaxis propia y tiene capacidades de tipado más limitadas que XSD." },
+                    { q: "¿Qué ventaja fundamental ofrece XSD respecto a DTD?", options: ["Permite tipos de datos y restricciones más precisos", "Impide definir campos numéricos", "Solo permite texto genérico", "No necesita estructura"], correct: 0, explanation: "XSD permite tipos como enteros o fechas y restricciones sobre valores y estructuras." },
+                    { q: "¿En qué lenguaje está escrito un esquema XSD?", options: ["En JSON exclusivamente", "En Java exclusivamente", "En CSS", "En XML"], correct: 3, explanation: "XSD emplea sintaxis XML, lo que facilita utilizar herramientas XML para editar los esquemas." },
+                    { q: "¿Cuál es un ejemplo de regla que puede expresar XSD?", options: ["Que la edad sea un entero válido", "El volumen del altavoz", "El movimiento del ratón", "El color del menú de una web"], correct: 0, explanation: "XSD puede definir tipos de datos, entre ellos enteros, y comprobar los valores proporcionados." },
+                    { q: "¿Qué otra restricción admite XSD según la unidad?", options: ["La resolución obligatoria del monitor", "El brillo de la pantalla", "Una longitud mínima o máxima", "La velocidad del ventilador"], correct: 2, explanation: "La sesión 23 menciona límites de longitud entre las restricciones posibles en XSD." },
+                    { q: "Si una aplicación exige un importe mayor que cero, ¿qué tecnología permite describir esa restricción?", options: ["XSD", "HTML como hoja de cálculo", "PNG", "CSS"], correct: 0, explanation: "Los tipos y las restricciones de valores se encuentran entre las capacidades avanzadas de XSD." },
+                    { q: "¿Qué puede exigir un esquema respecto a los elementos de un XML?", options: ["El tamaño del monitor", "Solo su color de fondo", "Qué elementos son obligatorios y cuántas veces pueden repetirse", "Qué ratón emplea el usuario"], correct: 2, explanation: "Los esquemas permiten controlar elementos requeridos, opcionales y repeticiones (minOccurs/maxOccurs)." },
+                    { q: "¿Qué componente se utiliza para validar estructuras XML sencillas según la unidad?", options: ["Una imagen JPG", "Una etiqueta CSS", "Un archivo MP3", "DTD"], correct: 3, explanation: "DTD es un sistema de validación de estructura, aunque más limitado que XSD." },
+                    { q: "¿Qué comprobarías para decidir si un XML respeta la definición de campos obligatorios?", options: ["La validez frente a su esquema", "La versión del navegador únicamente", "La velocidad de la red", "El color de la tipografía"], correct: 0, explanation: "La validación con DTD o XSD permite verificar los requisitos de elementos del documento." },
+                    { q: "¿Qué papel cumple XSD en los intercambios entre diferentes aplicaciones?", options: ["Sustituye el tratamiento de errores del servidor", "Elimina las conexiones de red", "Convierte los datos en una fotografía", "Permite acordar una estructura y tipos de datos comprobables"], correct: 3, explanation: "XSD proporciona un contrato formal comprobable para evitar inconsistencias al intercambiar información." },
+                    { q: "¿Cuál es el objetivo común de DTD y XSD?", options: ["Generar animaciones CSS", "Dibujar páginas web", "Reproducir vídeo", "Validar documentos XML conforme a reglas definidas"], correct: 3, explanation: "Ambos definen reglas contra las cuales se puede comprobar un documento XML." },
+                    { q: "¿Qué caso bancario se utiliza para explicar la necesidad de validar datos?", options: ["Maquetación de un periódico", "Intercambio de mensajes mediante SWIFT", "Creación de logotipos", "Reproducción de música"], correct: 1, explanation: "La sesión usa los mensajes bancarios internacionales SWIFT como ejemplo de intercambio que requiere reglas exactas." },
+                    { q: "¿Por qué es especialmente importante la validación en operaciones bancarias?", options: ["Porque errores de estructura o contenido pueden impedir procesos críticos", "Porque cambia el diseño del formulario", "Porque sustituye las autorizaciones necesarias", "Porque evita escribir el nombre del banco"], correct: 0, explanation: "Los mensajes financieros necesitan datos exactos y coherentes entre entidades." },
+                    { q: "¿Qué propiedades de un campo financiero puede comprobar un esquema avanzado?", options: ["La marca del ordenador", "El tipo de pantalla del destinatario", "El idioma del teclado únicamente", "Formato, longitud y presencia obligatoria"], correct: 3, explanation: "XSD puede imponer tipos y restricciones como formatos, longitudes y obligatoriedad." },
+                    { q: "¿Cuál es la consecuencia de definir reglas de validación compartidas?", options: ["El sistema deja de necesitar datos", "El XML se transforma automáticamente en HTML", "Cada empresa interpreta libremente los campos", "Mejor consistencia en los mensajes intercambiados"], correct: 3, explanation: "Una definición compartida reduce discrepancias de formato y estructura entre aplicaciones." }
+                ]
+            },
+            14: {
+                id: 14,
+                unit: "Marcas UD6 · Sesión 23 y Práctica XML",
+                colorGroup: "marks",
+                title: "Herramientas de Validación y Casos Prácticos XML/XSD (Test 14)",
+                questions: [
+                    { q: "¿Cuál es una herramienta indicada en la sesión 23 para validar XML?", options: ["Un conversor de audio", "Un editor de subtítulos", "Altova XMLSpy", "Un visor de fotografías"], correct: 2, explanation: "XMLSpy figura entre las herramientas recomendadas para edición y validación profesional." },
+                    { q: "¿Qué recomendación hace el material al escoger entre DTD y XSD para un proyecto con validaciones complejas?", options: ["No definir reglas para el XML", "Utilizar solo CSS para validar", "Preferir XSD por sus tipos y restricciones avanzadas", "Escoger DTD porque valida todos los tipos numéricos"], correct: 2, explanation: "El tema recomienda XSD cuando hacen falta reglas de datos y estructuras más precisas." },
+                    { q: "En un XML con etiquetas correctas falta un dato que el esquema exige. ¿Cómo se clasifica?", options: ["Válido porque los cierres son correctos", "Bien formado, pero no válido respecto al esquema", "No es XML en ningún caso", "Mal formado obligatoriamente"], correct: 1, explanation: "La ausencia de un campo exigido incumple el esquema, aunque la sintaxis XML sea correcta." },
+                    { q: "¿Qué diferencia práctica existe entre verificar la sintaxis y validar contra XSD?", options: ["La primera revisa el formato XML; la segunda comprueba además el contrato de datos", "La primera siempre comprueba el IBAN", "La segunda solo cambia los colores", "No hay ninguna diferencia"], correct: 0, explanation: "El análisis de sintaxis y la validación de reglas de contenido son pasos conceptualmente distintos." },
+                    { q: "¿Qué tipo de dato diferencia XSD y no distingue con la misma precisión una DTD tradicional?", options: ["Una etiqueta visual", "Un archivo de música", "Una fecha", "Una hoja de estilos CSS"], correct: 2, explanation: "XSD dispone de tipos de datos como fechas (xs:date), enteros y decimales." },
+                    { q: "¿Qué idea resume mejor la unidad sobre la validación?", options: ["Es esencial cuando la estructura y la integridad de los datos deben controlarse", "Es innecesaria en intercambios entre sistemas", "Solo puede realizarse a mano", "Solo sirve para embellecer XML"], correct: 0, explanation: "Validar evita que se acepten documentos que no cumplen la estructura y las reglas requeridas." },
+                    { q: "En un esquema XSD, ¿qué atributos controlan cuántas veces puede aparecer un elemento?", options: ["minOccurs y maxOccurs", "width y height", "src y href", "id y class"], correct: 0, explanation: "minOccurs=\"0\" hace opcional un elemento y maxOccurs=\"unbounded\" permite repeticiones ilimitadas." },
+                    { q: "¿Cuál de los siguientes valores de atributo en XML está sintácticamente bien formado?", options: ["<libro id=\"101\">", "<libro id=101>", "<libro 101=\"id\">", "<libro id=\"101>"], correct: 0, explanation: "En XML todos los valores de atributo deben ir siempre encerrados entre comillas simples o dobles." },
+                    { q: "¿Cómo se escriben los comentarios en un documento XML?", options: ["<!-- Comentario XML -->", "// Comentario XML", "/* Comentario XML */", "# Comentario XML"], correct: 0, explanation: "XML utiliza la sintaxis <!-- ... --> y no permite doble guion '--' dentro del texto del comentario." },
+                    { q: "¿Qué entidades predefinidas usa XML para evitar conflictos con caracteres reservados como '<' y '&'?", options: ["&lt; y &amp;", "\\< y \\&", "%lt% y %amp%", "#lt; y #amp;"], correct: 0, explanation: "Los caracteres <, >, &, ' y \" se escapan mediante &lt;, &gt;, &amp;, &apos; y &quot;." },
+                    { q: "¿Qué símbolo se emplea en una declaración de elemento DTD (<!ELEMENT ...>) para indicar 'cero o más veces'?", options: ["* (asterisco)", "+ (signo más)", "? (interrogación)", "! (exclamación)"], correct: 0, explanation: "En DTD: '?' = 0 o 1 vez, '*' = 0 o más veces, '+' = 1 o más veces." },
+                    { q: "¿Qué palabra clave en una declaración <!ATTLIST ...> de DTD indica que un atributo es obligatorio?", options: ["#REQUIRED", "#IMPLIED", "#FIXED", "#OPTIONAL"], correct: 0, explanation: "#REQUIRED exige el atributo, #IMPLIED lo hace opcional y #FIXED fija un valor constante." },
+                    { q: "¿Qué diferencia hay entre XML y JSON en cuanto a comentarios y validación nativa?", options: ["XML admite comentarios y esquemas formales (DTD/XSD); JSON estándar no admite comentarios y es más ligero en APIs", "JSON exige siempre un XSD", "XML no soporta texto UTF-8", "Son exactamente idénticos en sintaxis"], correct: 0, explanation: "Por eso XML sigue vigente en entornos regulados como FacturaE o mensajería bancaria SWIFT." },
+                    { q: "¿Qué elemento contenedor de XSD obliga a que los elementos hijos aparezcan exactamente en el orden definido?", options: ["<xs:sequence>", "<xs:all>", "<xs:choice>", "<xs:any>"], correct: 0, explanation: "<xs:sequence> impone orden estricto, mientras <xs:choice> permite elegir una opción entre varias." },
+                    { q: "¿Por qué se dice que XML es 'auto-descriptivo'?", options: ["Porque las propias etiquetas definidas por el usuario describen el significado de los datos que contienen", "Porque se ejecuta solo sin programas", "Porque dibuja gráficos automáticamente", "Porque comprime los archivos a 1 KB"], correct: 0, explanation: "Etiquetas como <emisor>, <importe> o <fecha> documentan la estructura de la información." }
+                ]
+            },
+            15: {
+                id: 15,
+                unit: "Repaso Global · Mix Examen Sábado",
+                colorGroup: "marks",
+                title: "Simulacro Intensivo Mixto (SI + Marcas · 15 Preguntas)",
+                questions: [
+                    { q: "Si tienes 4 discos de 4 TB en RAID 5, ¿cuál es su capacidad útil y cuántos fallos de disco tolera?", options: ["12 TB útiles y tolera el fallo de 1 disco", "16 TB útiles y tolera 2 fallos", "8 TB útiles y tolera 0 fallos", "4 TB útiles y tolera 3 fallos"], correct: 0, explanation: "RAID 5 destina la capacidad equivalente a 1 disco para paridad: (4 − 1) × 4 TB = 12 TB." },
+                    { q: "¿Cuál es el orden correcto de creación en Docker?", options: ["Dockerfile → imagen → contenedor", "Imagen → contenedor → Dockerfile", "Contenedor → Dockerfile → imagen", "Dockerfile → contenedor → imagen"], correct: 0, explanation: "Se define el Dockerfile, se construye la imagen con docker build y se ejecuta el contenedor con docker run." },
+                    { q: "¿Puede un documento XML estar bien formado y NO ser válido?", options: ["Sí, si cumple la sintaxis XML pero incumple alguna regla de su DTD o XSD", "No, ambos conceptos significan exactamente lo mismo", "No, porque ningún XML puede validarse", "Sí, pero solo si tiene extensión .json"], correct: 0, explanation: "Sintaxis correcta (bien formado) y cumplimiento de esquema (válido) son dos niveles distintos." },
+                    { q: "¿Qué significan los números de la regla 3-2-1 de copias de seguridad?", options: ["3 copias totales, en 2 tipos de soporte distintos y 1 copia fuera de la ubicación principal (off-site)", "3 discos RAID, 2 servidores y 1 cable", "3 contenedores, 2 imágenes y 1 Dockerfile", "3 etiquetas XML, 2 DTD y 1 XSD"], correct: 0, explanation: "Es la regla de oro para garantizar la recuperación ante cualquier desastre." },
+                    { q: "¿Qué diferencia a un hipervisor de Tipo 1 (VMware ESXi, Proxmox VE) de uno de Tipo 2 (VirtualBox)?", options: ["El de Tipo 1 se instala directamente sobre el hardware; el de Tipo 2 corre sobre un SO anfitrión", "El de Tipo 2 no usa CPU", "El de Tipo 1 solo ejecuta contenedores", "Son idénticos"], correct: 0, explanation: "Los bare-metal (Tipo 1) se usan en servidores y centros de datos por su rendimiento directo." },
+                    { q: "¿Qué ventaja fundamental ofrece XSD frente a DTD?", options: ["Está escrito en sintaxis XML y permite tipos de datos (enteros, fechas) y restricciones precisas (longitudes, rangos)", "No valida etiquetas", "Solo sirve para hojas de estilo CSS", "No permite elementos obligatorios"], correct: 0, explanation: "XSD supera las limitaciones de tipado de las DTD tradicionales." },
+                    { q: "¿Por qué un snapshot de una VM o la sincronización en OneDrive/Google Drive NO sustituyen a un backup independiente?", options: ["El snapshot depende del disco de origen y la sincronización propaga borrados o cifrado por ransomware", "Porque no guardan archivos", "Porque solo funcionan en RAID 0", "Sí sustituyen completamente a cualquier backup"], correct: 0, explanation: "Un backup real debe ser independiente, versionado y verificado mediante pruebas de restauración." },
+                    { q: "¿Qué comando de Linux muestra la jerarquía padre-hijo de procesos y cuál fuerza el cierre como último recurso?", options: ["pstree -p y kill -9 PID", "lsblk y mkfs.ext4", "pwd y cd", "docker ps y docker images"], correct: 0, explanation: "pstree visualiza el árbol de procesos y kill -9 envía SIGKILL solo si kill PID (SIGTERM) no responde." },
+                    { q: "¿Qué sistema de archivos elegirías para compartir un disco externo entre Windows, macOS y Linux?", options: ["exFAT", "EXT4", "APFS", "ZFS"], correct: 0, explanation: "exFAT funciona nativamente en los tres sistemas sin el límite de 4 GB de FAT32." },
+                    { q: "¿Qué protocolos se emplean para proteger una red Wi-Fi moderna y el acceso remoto a servidores internos?", options: ["WPA3 (con SAE) para Wi-Fi y túneles VPN (WireGuard/OpenVPN/IPsec) + Firewall para acceso remoto", "WEP y Telnet", "HTTP y FTP sin cifrar", "RAID 0 y NFS público"], correct: 0, explanation: "WPA3 protege el enlace inalámbrico local y la VPN + Firewall protegen el acceso por Internet." },
+                    { q: "¿Qué caso español de facturación electrónica estructurada validada con XSD se estudia en Lenguajes de Marcas?", options: ["FacturaE", "SWIFT", "Docker Hub", "Synology DSM"], correct: 0, explanation: "FacturaE es el estándar XML validado con XSD para facturación electrónica; SWIFT es mensajería bancaria." },
+                    { q: "¿Qué diferencia esencial existe entre un contenedor Docker y una máquina virtual?", options: ["El contenedor comparte el kernel del host (más ligero y rápido), mientras la VM tiene su propio kernel completo", "El contenedor siempre pesa más que la VM", "La VM no tiene sistema operativo", "Los contenedores no usan redes"], correct: 0, explanation: "Compartir el kernel reduce drásticamente el consumo de RAM y el tiempo de arranque." },
+                    { q: "¿Qué característica distingue a una licencia OEM frente a una Retail?", options: ["OEM va vinculada al hardware nuevo con el que se entrega; Retail se compra aparte y es transferible entre equipos", "OEM es software libre GPL", "Retail no tiene condiciones de uso", "Son exactamente iguales"], correct: 0, explanation: "Las licencias OEM no pueden trasladarse a otro ordenador distinto." },
+                    { q: "¿Qué comando construye una imagen Docker y cuál levanta servicios de Docker Compose en segundo plano?", options: ["docker build -t nombre . y docker compose up -d", "docker ps y docker logs", "rsync -avz y mdadm", "uname -a y apt upgrade"], correct: 0, explanation: "Son dos de los comandos más preguntados en la práctica de contenedores." },
+                    { q: "¿Qué requisito de elemento raíz y sensibilidad a mayúsculas tiene todo documento XML bien formado?", options: ["Un único elemento raíz y distinción estricta entre mayúsculas y minúsculas (<Cliente> ≠ </cliente>)", "Múltiples raíces e ignorar mayúsculas", "Raíz obligatoria <html>", "Etiquetas abiertas sin cierre"], correct: 0, explanation: "Son dos de las reglas sintácticas fundamentales de XML." }
+                ]
+            }
+        };
+
+        /**
+         * BASE DE DATOS DE RESÚMENES PARETO (20% CLAVE = 80% DEL TEMARIO)
+         * Incluye todas las unidades de Sistemas Informáticos (U1–U7) + Lenguajes de Marcas (UD6 XML/DTD/XSD).
+         */
+        const SUMMARIES_DATA = [
+            {
+                id: "u1",
+                badge: "SI · Unidad 1",
+                title: "Sistemas Operativos y Licencias (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Lo imprescindible para el examen (Regla 20/80)",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> Un SO coordina el uso del hardware (CPU, RAM, disco, E/S) y ofrece servicios a las aplicaciones. Se elige cruzando <strong>Licencia × Ámbito de uso</strong>.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2.5 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Clasificación por Ámbito:</strong> <em>Escritorio/Personal</em> (facilidad, compatibilidad: Windows 11, macOS, Ubuntu Desktop), <em>Servidor</em> (estabilidad 24/7, servicios en red: Ubuntu Server, RHEL, Windows Server) y <em>Móviles</em> (autonomía, táctil, sandboxing: Android, iOS).</li>
+                                <li><strong>Caso híbrido Android:</strong> Base libre <strong>AOSP</strong> (kernel Linux) + servicios propietarios <strong>GMS</strong> (Play Store, Maps, Gmail).</li>
+                                <li><strong>Las 4 Licencias de examen:</strong>
+                                    <ul class="list-circle pl-5 mt-1 space-y-1 text-sm">
+                                        <li><strong>GPL (Software Libre):</strong> Permite usar, estudiar, modificar y redistribuir (copyleft). <em>¡Ojo!</em> Puede tener coste económico (soporte/distribución), no obliga a ser gratis.</li>
+                                        <li><strong>OEM:</strong> Preinstalada en equipo nuevo; <strong>vinculada al hardware original</strong> (no transferible).</li>
+                                        <li><strong>Retail:</strong> Comprada por separado; <strong>mayor flexibilidad de traslado</strong> entre equipos (uno activo a la vez).</li>
+                                        <li><strong>Propietaria (EULA):</strong> Código cerrado; uso sujeto a las condiciones del titular.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u2",
+                badge: "SI · Unidad 2",
+                title: "Linux: Kernel, Comandos y Procesos (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Arquitectura, FHS y Comandos de Archivos",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> Una distribución Linux = <strong>Kernel</strong> + herramientas GNU + servicios (<code>systemd</code>) + gestor de paquetes (<code>apt</code> en Ubuntu) + apps. Los <strong>módulos del kernel</strong> añaden drivers en caliente.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Directorios FHS clave:</strong> <code>/etc</code> (configuraciones del sistema), <code>/var/log</code> (registros/logs), <code>/home</code> (carpetas de usuarios), <code>/tmp</code> (temporales), <code>/dev</code> (dispositivos).</li>
+                                <li><strong>Flujo de navegación:</strong> <code>pwd</code> (dónde estoy) → <code>ls</code> (<code>-lh</code> tamaños legibles, <code>-a</code> ocultos, <code>-lrt</code> recientes al final) → <code>cd</code> (moverse) → <code>cat</code> (volcar texto) o <code>less</code> (leer paginado sin saturar pantalla).</li>
+                                <li><strong>Manipulación segura:</strong> <code>mkdir -p</code> (rutas completas), <code>cp -r</code> (recursivo), <code>mv</code> (mover/renombrar), <code>rm</code> (<strong>borra directo SIN papelera</strong>; usa <code>alias rm='rm -i'</code>) y <code>tar -czvf backup.tar.gz ruta/</code> (empaqueta y conserva permisos).</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        heading: "⚡ Monitorización y Control de Procesos (PID)",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Herramientas:</strong> <code>uname -a</code> (info kernel), <code>ps aux</code> (foto estática), <code>top</code> (tiempo real), <code>htop</code> (interactivo: flechas, <code>F6</code> ordenar, <code>F9</code> matar), <code>pstree -p</code> (árbol padre-hijo), <code>pgrep</code> (solo PID), <code>nice/renice</code> (prioridad: <code>0</code> normal, <code>-20</code> máxima) y <code>uptime</code>.</li>
+                                <li><strong>Finalizar procesos:</strong> <code>kill PID</code> (SIGTERM limpio) vs <code>kill -9 PID</code> (SIGKILL forzado: <strong>solo último recurso</strong> porque no libera recursos limpiamente).</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u3",
+                badge: "SI · Unidad 3",
+                title: "Instalación, Hardware y Firmware UEFI (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Verificación Previa, UEFI y Despliegue",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> Los requisitos <em>mínimos</em> solo arrancan el SO; apunta siempre a <em>recomendados</em>. Antes de instalar: <strong>UEFI + Secure Boot + GPT + AHCI</strong> y verificar siempre la huella <strong>SHA-256</strong> de la ISO.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Los 3 pilares hardware:</strong> <strong>CPU</strong> (x86_64/ARM, <code>Intel VT-x / AMD-V</code>), <strong>RAM</strong> (4 GB básico, 8 GB escritorio, 16 GB+ VMs/IDEs) y <strong>Almacenamiento</strong> (SSD NVMe por IOPS, dejando <strong>30–40 % libre</strong> para swap y actualizaciones). Windows 11 exige <strong>TPM 2.0</strong> y <strong>Secure Boot</strong>.</li>
+                                <li><strong>Firmware y diagnóstico:</strong> <strong>POST</strong> comprueba hardware básico al encender. <strong>Secure Boot</strong> verifica firmas digitales del software de arranque. Controladora en modo <strong>AHCI</strong> (evita que el instalador no vea el SSD). Diagnóstico integrado como <strong>ePSA</strong> (Dell F12) verifica RAM/disco antes de instalar.</li>
+                                <li><strong>Medios de despliegue:</strong> USB individual con <strong>Rufus</strong> o <strong>Ventoy</strong> (múltiples ISOs); red masiva con <strong>PXE</strong> (DHCP + TFTP: WDS, FOG, MAAS); nube con <strong>cloud-init</strong> (YAML).</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u4",
+                badge: "SI · Unidad 4",
+                title: "Arranque, Particionado y Sistemas de Archivos (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Particionado, Montaje y Elección de Filesystem",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> <strong>Particionar</strong> divide lógicamente el disco (GPT >2 TB y >4 particiones vs MBR ≤2 TB y ≤4 primarias); <strong>formatear</strong> crea el sistema de archivos. Un formateo rápido <em>no</em> borra los datos definitivamente.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Dual Boot y Arranque:</strong> Instalar primero Windows y después Linux (GRUB). Desactivar <em>Fast Startup</em> de Windows para no bloquear particiones NTFS compartidas. Editar <code>/etc/default/grub</code> → <code>sudo update-grub</code>.</li>
+                                <li><strong>Montaje y LVM:</strong> En Linux/macOS todo cuelga de <code>/</code> (ej. <code>mount /dev/sdb1 /mnt/disco</code>). <strong>LVM</strong> permite redimensionar volúmenes lógicos en caliente. Herramientas: <code>GParted</code>, <code>lsblk</code>, <code>diskpart</code>, <strong>BitLocker</strong>.</li>
+                                <li><strong>Regla de oro de Sistemas de Archivos:</strong>
+                                    <br>• <strong>EXT4:</strong> Estándar maduro Linux · <strong>NTFS:</strong> Estándar Windows · <strong>APFS:</strong> Nativo macOS/Apple (snapshots/clones).
+                                    <br>• <strong>exFAT:</strong> Discos compartidos entre Windows, macOS y Linux (sin límite de 4 GB).
+                                    <br>• <strong>ZFS / Btrfs:</strong> Servidores/NAS con checksums de integridad, snapshots y <code>scrubs</code>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u5",
+                badge: "SI · Unidad 5",
+                title: "Redes, Diagnóstico y Seguridad (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 DNS, Diagnóstico y Defensa en Profundidad",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> Diagnóstico metódico por capas: <code>ping</code> (conectividad/latencia) → <code>traceroute</code> (saltos) → <code>Wireshark</code> (paquetes) → <code>Nmap</code> (puertos/servicios en redes autorizadas).
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>DNS y Direccionamiento:</strong> Jerarquía: Raíz (13 conjuntos) → TLD (<code>.com</code>, <code>.es</code>) → Autoritativos. DNS públicos: Cloudflare (<code>1.1.1.1</code>), Google (<code>8.8.8.8</code>), Quad9 (<code>9.9.9.9</code>). Consultar con <code>nslookup</code> / <code>dig</code>. Clientes usan <strong>DHCP</strong>; servidores/NAS usan <strong>IP estática</strong> (<code>nmcli</code> / Netplan).</li>
+                                <li><strong>Seguridad en Redes:</strong>
+                                    <br>• <strong>Wi-Fi:</strong> <strong>WPA3</strong> añade protocolo <strong>SAE</strong> (protege frente a ataques de diccionario offline). <em>No sustituye a VPN ni firewall.</em>
+                                    <br>• <strong>Acceso remoto:</strong> Nunca publicar SMB directo a Internet; usar <strong>VPN</strong> (WireGuard, OpenVPN, IPsec) + <strong>Firewall</strong> (<code>sudo ufw default deny incoming</code>) + <strong>VLANs</strong> + IDS/IPS (Snort).</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u6",
+                badge: "SI · Unidad 6",
+                title: "Almacenamiento RAID, NAS y Backups (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Niveles RAID y Regla 3-2-1",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Regla de oro:</strong> <strong>RAID NO sustituye un backup.</strong> Protege ante fallo físico de disco, pero replica al instante borrados accidentales, ransomware o desastres físicos.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Tabla RAID esencial:</strong>
+                                    <br>• <strong>RAID 0 (Striping):</strong> Mín. <strong>2 discos</strong> · <strong>100 %</strong> capacidad · Máxima velocidad · <strong>0 tolerancia</strong> a fallos.
+                                    <br>• <strong>RAID 1 (Mirroring):</strong> Mín. <strong>2 discos</strong> · <strong>50 %</strong> capacidad útil · Tolera 1 fallo.
+                                    <br>• <strong>RAID 5 (Striping + Paridad):</strong> Mín. <strong>3 discos</strong> · Capacidad <strong>(N − 1) × disco</strong> (ej. 4×4 TB = <strong>12 TB</strong>) · Tolera 1 fallo.
+                                    <br>• <strong>RAID 10 (Espejo + Striping):</strong> Mín. <strong>4 discos</strong> · <strong>50 %</strong> capacidad · Alto rendimiento y redundancia.</li>
+                                <li><strong>Gestión y salud:</strong> Hardware (controladora dedicada) vs Software (<code>mdadm</code> en Linux, <code>Storage Spaces</code> en Windows). Si falla un disco queda en estado <strong>degradado</strong> (sustituir y reconstruir pronto). Salud: <code>S.M.A.R.T.</code> y NAS (<strong>Synology DSM</strong>).</li>
+                                <li><strong>Backups y Regla 3-2-1:</strong> <strong>3</strong> copias totales, en <strong>2</strong> soportes distintos y <strong>1</strong> copia <em>off-site</em>. Herramientas: <code>rsync</code> sobre <code>SSH</code>, <strong>Veeam</strong> (completas e <strong>incrementales</strong>). Ni la sincronización (OneDrive/Google Drive) ni un <strong>snapshot</strong> sustituyen un backup independiente. Verificar restauración y cumplir <strong>RTO</strong>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "u7",
+                badge: "SI · Unidad 7",
+                title: "Virtualización, Docker, Kubernetes y DevOps (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 VMs vs Contenedores Docker",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> Una <strong>VM</strong> tiene su <strong>propio kernel</strong> (mayor aislamiento); un <strong>contenedor</strong> comparte el <strong>kernel del host</strong> (ligero y arranque rápido). Flujo Docker: <strong>Dockerfile → Imagen → Contenedor</strong>.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Hipervisores:</strong> <strong>Tipo 1 (bare metal)</strong> sobre hardware (<strong>VMware ESXi</strong>, Hyper-V, <strong>Proxmox VE</strong> con <strong>KVM</strong> para VMs y <strong>LXC</strong> para contenedores) vs <strong>Tipo 2</strong> sobre SO anfitrión (<strong>VirtualBox</strong>, VMware Workstation). Aceleración CPU: <strong>Intel VT-x / AMD-V</strong>. VMware: <code>vCenter</code>, <code>vMotion</code> (migración en caliente sin parar), Alta Disponibilidad y <code>VMware Tools / Guest Additions</code>.</li>
+                                <li><strong>Comandos Docker clave:</strong> <code>docker build -t nombre .</code> (construir imagen) · <code>docker images</code> (listar) · <code>docker run -it nombre</code> (ejecutar interactivo) · <code>docker ps</code> (activos) · <code>docker logs CONTENEDOR</code> (registros) · <code>docker compose up -d</code> (multicontenedor en 2.º plano). Repositorio: <strong>Docker Hub</strong>; desarrollo: <strong>VS Code Dev Containers</strong>; arquitectura: <strong>microservicios</strong>.</li>
+                                <li><strong>Producción y DevOps:</strong> <strong>Kubernetes</strong> (orquestación de contenedores creada por Google), monitorización (<strong>Zabbix, Nagios, Grafana</strong>), automatización (<strong>Ansible</strong>) y <strong>CI/CD</strong>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "lm6",
+                badge: "Marcas · UD6",
+                title: "XML, JSON, DTD y XSD (20% Clave)",
+                sections: [
+                    {
+                        heading: "🎯 Reglas de XML Bien Formado y Comparación con JSON",
+                        content: `
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-sm text-amber-950 mb-4">
+                                <strong>Idea fuerza:</strong> <strong>XML</strong> (<em>eXtensible Markup Language</em>) describe, almacena e intercambia datos estructurados con etiquetas propias. <strong>HTML</strong> estructura páginas web; <strong>JSON</strong> es más ligero e ideal para APIs/JavaScript, pero XML domina cuando se exige validación formal estricta.
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Los 4 mandamientos de un XML Bien Formado (sintaxis):</strong>
+                                    <br>1. <strong>Prólogo:</strong> <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> (indica versión y codificación).
+                                    <br>2. <strong>Único elemento raíz</strong> que engloba todo el documento.
+                                    <br>3. <strong>Sensible a mayúsculas/minúsculas (case-sensitive):</strong> <code>&lt;Cliente&gt;</code> NO cierra con <code>&lt;/cliente&gt;</code>.
+                                    <br>4. <strong>Anidación estricta y cierres obligatorios:</strong> <code>&lt;a&gt;&lt;b&gt;&lt;/b&gt;&lt;/a&gt;</code>; elementos vacíos autocerrados como <code>&lt;item/&gt;</code>.</li>
+                                <li><strong>Usos reales y herramientas:</strong> Archivos ofimáticos <code>.docx</code>, gráficos vectoriales <code>SVG</code>, facturación electrónica <strong>FacturaE</strong> (validada con XSD) y mensajería bancaria internacional <strong>SWIFT</strong>. Editores: <strong>VS Code + XML Tools</strong>, <strong>Oxygen XML Editor</strong> y <strong>Altova XMLSpy</strong>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        heading: "⚡ Validación: DTD vs XSD (Bien Formado ≠ Válido)",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Bien formado vs Válido:</strong> <em>Bien formado</em> = cumple la sintaxis XML. <em>Válido</em> = además cumple las reglas de estructura y datos de un esquema (DTD o XSD). Un XML puede estar bien formado y <strong>no ser válido</strong> si le falta un campo obligatorio.</li>
+                                <li><strong>DTD (Document Type Definition):</strong> Sintaxis propia (no XML) y tipado limitado; útil para estructuras sencillas (<code>?</code> = 0..1, <code>*</code> = 0..N, <code>+</code> = 1..N, <code>#REQUIRED</code>).</li>
+                                <li><strong>XSD (XML Schema Definition):</strong> Escrito en <strong>sintaxis XML</strong>; es el recomendado para validaciones complejas porque soporta <strong>tipos de datos precisos</strong> (enteros, decimales, <strong>fechas</strong>) y <strong>restricciones</strong> (longitud mínima/máxima, importes &gt; 0, obligatoriedad y repeticiones).</li>
+                            </ul>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ESTADO DE LA APLICACIÓN
+         */
+        let state = {
+            currentTestId: null,
+            currentTestTitle: "",
+            currentTestSubtitle: "",
+            questions: [],
+            userAnswers: [],
+            currentQuestionIndex: 0,
+            completedHistory: JSON.parse(localStorage.getItem('si_tests_oficiales_15x15') || '{}')
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            updateGlobalStats();
+        });
+
+        /**
+         * RENDERIZA LOS 17 RECUADROS EN LA PANTALLA PRINCIPAL
+         * - 1..15: Los 15 tests oficiales de 15 preguntas cada uno (225 preguntas)
+         * - 16: Simulacro Examen Oficial (30 preguntas aleatorias de todo el temario)
+         * - 17: Resúmenes Pareto (20% clave = 80% del temario)
+         */
+        function renderDashboard() {
+            const grid = document.getElementById('grid-boxes');
+            grid.innerHTML = '';
+
+            const groupStyles = {
+                storage: { border: "border-blue-600/80", badge: "bg-blue-600", text: "text-blue-600" },
+                backup: { border: "border-teal-600/80", badge: "bg-teal-600", text: "text-teal-600" },
+                virt: { border: "border-indigo-600/80", badge: "bg-indigo-600", text: "text-indigo-600" },
+                emerald: { border: "border-emerald-600/80", badge: "bg-emerald-600", text: "text-emerald-600" },
+                marks: { border: "border-rose-600/80", badge: "bg-rose-600", text: "text-rose-600" }
+            };
+
+            const testIds = Object.keys(TESTS_DATABASE).map(Number).sort((a, b) => a - b);
+
+            testIds.forEach((testId) => {
+                const testData = TESTS_DATABASE[testId];
+                const history = state.completedHistory[testId];
+                const theme = groupStyles[testData.colorGroup] || groupStyles.storage;
+                const totalQ = testData.questions.length;
+                const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1));
+
+                let statusBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${totalQ} PREG.</span>`;
+                if (history) {
+                    const isPassed = history.wrong <= maxAllowedErrors;
+                    statusBadge = isPassed
+                        ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-check-circle"></i> APTO (${history.correct}/${totalQ})</span>`
+                        : `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-x-circle"></i> ${history.wrong} FALLOS</span>`;
+                }
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `card-hover text-left bg-white rounded-2xl p-5 shadow-sm border-2 ${theme.border} flex flex-col justify-between min-h-[168px] cursor-pointer group`;
+                card.onclick = () => startTest(testId);
+                card.innerHTML = `
+                    <div class="flex items-center justify-between w-full gap-2">
+                        <span class="w-8 h-8 rounded-lg ${theme.badge} text-white font-extrabold text-sm flex items-center justify-center transition-opacity group-hover:opacity-90">${testId}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider ${theme.text}">${escapeHTML(testData.unit)}</span>
+                        <h3 class="font-bold text-slate-900 text-sm leading-snug mt-0.5 line-clamp-2">${escapeHTML(testData.title)}</h3>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Máx. ${maxAllowedErrors} fallo para apto</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // RECUADRO 16: SIMULACRO EXAMEN OFICIAL (30 PREGUNTAS ALEATORIAS)
+            const simCard = document.createElement('button');
+            simCard.type = 'button';
+            simCard.className = "card-hover text-left bg-gradient-to-br from-purple-600 to-indigo-700 text-white rounded-2xl p-5 shadow-sm border border-purple-500 flex flex-col justify-between min-h-[168px] cursor-pointer relative overflow-hidden group";
+            simCard.onclick = () => startRandomTest();
+            simCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-4 opacity-15 group-hover:scale-110 transition-transform">
+                    <i class="ph-fill ph-shuffle text-8xl"></i>
+                </div>
+                <div class="flex items-center justify-between w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold backdrop-blur-xs">SIMULACRO 30P</span>
+                    <i class="ph-bold ph-shuffle text-xl text-purple-200"></i>
+                </div>
+                <div class="mt-4 relative z-10">
+                    <h3 class="font-bold text-base leading-snug">Simulacro Examen Sábado</h3>
+                    <p class="text-xs text-purple-100 mt-1">30 preguntas aleatorias de los 15 tests (máx. 3 fallos).</p>
+                </div>
+            `;
+            grid.appendChild(simCard);
+
+            // RECUADRO 17: RESÚMENES PARETO DEL TEMARIO
+            const sumCard = document.createElement('button');
+            sumCard.type = 'button';
+            sumCard.className = "card-hover text-left bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-sm border border-amber-400 flex flex-col justify-between min-h-[168px] cursor-pointer relative overflow-hidden group";
+            sumCard.onclick = () => openSummaries();
+            sumCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-4 opacity-15 group-hover:scale-110 transition-transform">
+                    <i class="ph-fill ph-books text-8xl"></i>
+                </div>
+                <div class="flex items-center justify-between w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold backdrop-blur-xs">PARETO 20/80</span>
+                    <i class="ph-bold ph-book-open-text text-xl text-amber-100"></i>
+                </div>
+                <div class="mt-4 relative z-10">
+                    <h3 class="font-bold text-base leading-snug">Resúmenes del Temario</h3>
+                    <p class="text-xs text-amber-50 mt-1">El 20% clave para dominar el 80% de cada unidad.</p>
+                </div>
+            `;
+            grid.appendChild(sumCard);
+        }
+
+        /**
+         * ACTUALIZA LAS ESTADÍSTICAS GLOBALES DE LA CABECERA
+         */
+        function updateGlobalStats() {
+            const entries = Object.entries(state.completedHistory);
+            const completed = entries.length;
+            const passed = entries.filter(([id, item]) => {
+                const test = TESTS_DATABASE[id];
+                const totalQ = test ? test.questions.length : 15;
+                const maxErrors = Math.max(1, Math.floor(totalQ * 0.1));
+                return item.wrong <= maxErrors;
+            }).length;
+
+            document.getElementById('stat-completed').textContent = `${completed} / 15`;
+            document.getElementById('stat-passed').textContent = passed;
+        }
+
+        /**
+         * INICIA UN TEST ESPECÍFICO POR SU ID
+         */
+        function startTest(testId) {
+            const test = TESTS_DATABASE[testId];
+            if (!test) return;
+
+            state.currentTestId = testId;
+            state.currentTestSubtitle = `TEST ${testId} · ${test.unit.toUpperCase()}`;
+            state.currentTestTitle = test.title;
+            state.questions = JSON.parse(JSON.stringify(test.questions));
+            state.userAnswers = new Array(state.questions.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * INICIA EL SIMULACRO DE EXAMEN ALEATORIO (30 PREGUNTAS)
+         */
+        function startRandomTest() {
+            let allQuestions = [];
+            Object.values(TESTS_DATABASE).forEach(test => {
+                test.questions.forEach(q => {
+                    allQuestions.push({
+                        ...q,
+                        originUnit: test.unit
+                    });
+                });
+            });
+
+            if (allQuestions.length === 0) {
+                showToast("No hay preguntas disponibles para mezclar.");
+                return;
+            }
+
+            // Algoritmo Fisher-Yates
+            for (let i = allQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+            }
+
+            const selectedQuestions = allQuestions.slice(0, 30);
+
+            state.currentTestId = 'simulacro';
+            state.currentTestSubtitle = "SIMULACRO EXAMEN SÁBADO · 30 PREGUNTAS";
+            state.currentTestTitle = "Examen Global Aleatorio (225 preguntas oficiales)";
+            state.questions = selectedQuestions;
+            state.userAnswers = new Array(selectedQuestions.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * PREPARA Y MUESTRA LA INTERFAZ DEL EXAMEN
+         */
+        function launchExamView() {
+            switchView('view-exam');
+            document.getElementById('exam-badge').textContent = state.currentTestSubtitle;
+            document.getElementById('exam-title').textContent = state.currentTestTitle;
+            document.getElementById('exam-total-count').textContent = state.questions.length;
+
+            renderQuestionNavGrid();
+            renderCurrentQuestion();
+        }
+
+        /**
+         * RENDERIZA LA CUADRÍCULA DE NAVEGACIÓN DE PREGUNTAS
+         */
+        function renderQuestionNavGrid() {
+            const navGrid = document.getElementById('question-nav-grid');
+            navGrid.innerHTML = '';
+
+            state.questions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    state.currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                };
+
+                const isCurrent = idx === state.currentQuestionIndex;
+                const isAnswered = state.userAnswers[idx] !== null;
+
+                let baseClasses = "h-8 sm:h-9 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer ";
+                if (isCurrent) {
+                    baseClasses += "ring-2 ring-emerald-600 ring-offset-1 bg-emerald-600 text-white shadow-xs";
+                } else if (isAnswered) {
+                    baseClasses += "bg-slate-800 text-white hover:bg-slate-700";
+                } else {
+                    baseClasses += "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200";
+                }
+
+                btn.className = baseClasses;
+                navGrid.appendChild(btn);
+            });
+
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            document.getElementById('exam-answered-count').textContent = answeredCount;
+        }
+
+        /**
+         * RENDERIZA LA PREGUNTA ACTUAL Y SUS OPCIONES
+         */
+        function renderCurrentQuestion() {
+            const idx = state.currentQuestionIndex;
+            const questionObj = state.questions[idx];
+            const selectedOption = state.userAnswers[idx];
+
+            document.getElementById('q-number-badge').textContent = idx + 1;
+            document.getElementById('q-topic-badge').textContent = questionObj.originUnit
+                ? `Pregunta de opción múltiple · ${questionObj.originUnit}`
+                : "Pregunta de opción múltiple · Una única respuesta correcta";
+            document.getElementById('q-text').textContent = questionObj.q;
+
+            const clearBtn = document.getElementById('btn-clear-answer');
+            if (selectedOption !== null) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questionObj.options.forEach((optText, optIdx) => {
+                const isSelected = selectedOption === optIdx;
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.onclick = () => selectOption(optIdx);
+
+                optBtn.className = isSelected
+                    ? "w-full text-left p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-slate-900 font-medium transition-all flex items-start gap-3.5 cursor-pointer shadow-xs"
+                    : "w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 transition-all flex items-start gap-3.5 cursor-pointer";
+
+                const letterBadgeClass = isSelected
+                    ? "w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                    : "w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+
+                optBtn.innerHTML = `
+                    <span class="${letterBadgeClass}">${letters[optIdx]}</span>
+                    <span class="text-sm sm:text-base leading-relaxed">${escapeHTML(optText)}</span>
+                `;
+                optionsContainer.appendChild(optBtn);
+            });
+
+            document.getElementById('btn-prev').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (idx === state.questions.length - 1) {
+                nextBtn.innerHTML = `<span>Finalizar Test</span><i class="ph-bold ph-check-circle"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => openConfirmModal();
+            } else {
+                nextBtn.innerHTML = `<span>Siguiente</span><i class="ph-bold ph-arrow-right"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => nextQuestion();
+            }
+
+            renderQuestionNavGrid();
+        }
+
+        function selectOption(optIdx) {
+            state.userAnswers[state.currentQuestionIndex] = optIdx;
+            renderCurrentQuestion();
+        }
+
+        function clearCurrentAnswer() {
+            state.userAnswers[state.currentQuestionIndex] = null;
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                state.currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < state.questions.length - 1) {
+                state.currentQuestionIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        /**
+         * MODAL DE CONFIRMACIÓN PARA ENTREGAR EXAMEN
+         */
+        function openConfirmModal() {
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            const total = state.questions.length;
+            const unanswered = total - answeredCount;
+
+            let msg = `Has respondido ${answeredCount} de ${total} preguntas.`;
+            if (unanswered > 0) {
+                msg += ` Te quedan ${unanswered} sin responder (contarán como fallo).`;
+            } else {
+                msg += ` ¡Has completado todas las preguntas!`;
+            }
+
+            document.getElementById('modal-confirm-text').textContent = msg;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * CORRIGE EL EXAMEN Y MUESTRA LOS RESULTADOS (ESTILO AUTOESCUELA: MÁX 10% FALLOS)
+         */
+        function finishExam() {
+            closeConfirmModal();
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let blankCount = 0;
+            const totalQ = state.questions.length;
+
+            state.questions.forEach((q, idx) => {
+                const ans = state.userAnswers[idx];
+                if (ans === null) {
+                    blankCount++;
+                    wrongCount++;
+                } else if (ans === q.correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            if (typeof state.currentTestId === 'number') {
+                state.completedHistory[state.currentTestId] = {
+                    correct: correctCount,
+                    wrong: wrongCount,
+                    date: new Date().toISOString()
+                };
+                localStorage.setItem('si_tests_oficiales_15x15', JSON.stringify(state.completedHistory));
+                updateGlobalStats();
+            }
+
+            // Criterio Autoescuela: máximo 10% de fallos (1 fallo en tests de 15p; 3 fallos en el simulacro de 30p)
+            const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1));
+            const isPassed = wrongCount <= maxAllowedErrors;
+            const scoreOver10 = ((correctCount / totalQ) * 10).toFixed(1);
+
+            const iconWrap = document.getElementById('result-icon-wrap');
+            const statusBadge = document.getElementById('result-status-badge');
+            const heading = document.getElementById('result-heading');
+            const subtext = document.getElementById('result-subtext');
+
+            if (isPassed) {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-emerald-100 text-emerald-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-trophy"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+                statusBadge.textContent = `EXAMEN APTO (≤ ${maxAllowedErrors} ${maxAllowedErrors === 1 ? 'FALLO' : 'FALLOS'})`;
+                heading.textContent = "¡Enhorabuena, has aprobado!";
+                subtext.textContent = `Has tenido ${wrongCount} ${wrongCount === 1 ? 'fallo' : 'fallos'} en total sobre ${totalQ} preguntas. Estás preparado para el examen real.`;
+            } else {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-rose-100 text-rose-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-warning-octagon"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800";
+                statusBadge.textContent = `NO APTO (> ${maxAllowedErrors} ${maxAllowedErrors === 1 ? 'FALLO' : 'FALLOS'})`;
+                heading.textContent = "Necesitas repasar un poco más";
+                subtext.textContent = `Has acumulado ${wrongCount} fallos (el máximo permitido estilo autoescuela para ${totalQ} preguntas es ${maxAllowedErrors}). Revisa cada fallo abajo.`;
+            }
+
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-blank').textContent = blankCount;
+            document.getElementById('res-score').textContent = scoreOver10;
+            document.getElementById('count-wrong-tab').textContent = wrongCount;
+            document.getElementById('count-all-tab').textContent = totalQ;
+
+            switchView('view-results');
+            renderReviewList(wrongCount > 0 ? 'wrong' : 'all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * RENDERIZA EL DESGLOSE DE PREGUNTAS FALLADAS O TODAS
+         */
+        function renderReviewList(filterMode) {
+            const listContainer = document.getElementById('review-list');
+            listContainer.innerHTML = '';
+
+            const btnWrong = document.getElementById('filter-wrong');
+            const btnAll = document.getElementById('filter-all');
+
+            if (filterMode === 'wrong') {
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer";
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            } else {
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm transition-all cursor-pointer";
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            let displayedCount = 0;
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                if (filterMode === 'wrong' && isCorrect) return;
+                displayedCount++;
+
+                const card = document.createElement('div');
+                card.className = isCorrect
+                    ? "bg-white rounded-2xl p-6 shadow-xs border border-emerald-200 space-y-4"
+                    : "bg-white rounded-2xl p-6 shadow-xs border-l-4 border-l-rose-500 border-y border-r border-slate-200 space-y-4";
+
+                const statusPill = isCorrect
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><i class="ph-fill ph-check-circle"></i> Acierto</span>`
+                    : (userAns === null
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700"><i class="ph-fill ph-minus-circle"></i> Sin responder</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700"><i class="ph-fill ph-x-circle"></i> Fallada</span>`);
+
+                let optionsHTML = '';
+                q.options.forEach((optText, optIdx) => {
+                    let optStyle = "p-3 rounded-xl border text-sm flex items-start gap-3 ";
+                    let badgeStyle = "w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center shrink-0 ";
+
+                    if (optIdx === q.correct) {
+                        optStyle += "bg-emerald-50/80 border-emerald-300 text-emerald-950 font-semibold";
+                        badgeStyle += "bg-emerald-600 text-white";
+                    } else if (optIdx === userAns && userAns !== q.correct) {
+                        optStyle += "bg-rose-50/80 border-rose-300 text-rose-950 line-through decoration-rose-400";
+                        badgeStyle += "bg-rose-600 text-white";
+                    } else {
+                        optStyle += "bg-slate-50/50 border-slate-200/70 text-slate-500";
+                        badgeStyle += "bg-slate-200 text-slate-600";
+                    }
+
+                    optionsHTML += `
+                        <div class="${optStyle}">
+                            <span class="${badgeStyle}">${letters[optIdx]}</span>
+                            <span class="leading-relaxed">${escapeHTML(optText)}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pregunta ${idx + 1} ${q.originUnit ? '· ' + q.originUnit : ''}</span>
+                        ${statusPill}
+                    </div>
+                    <h4 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.q)}</h4>
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-xs sm:text-sm text-blue-950 flex items-start gap-2.5">
+                        <i class="ph-fill ph-info text-blue-600 text-lg shrink-0 mt-0.5"></i>
+                        <div><strong>Explicación:</strong> ${escapeHTML(q.explanation)}</div>
+                    </div>
+                `;
+
+                listContainer.appendChild(card);
+            });
+
+            if (displayedCount === 0 && filterMode === 'wrong') {
+                listContainer.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-2">
+                        <i class="ph-fill ph-confetti text-4xl text-emerald-600"></i>
+                        <h4 class="text-lg font-bold text-emerald-900">¡Pleno absoluto! 0 fallos</h4>
+                        <p class="text-sm text-emerald-700">No has fallado ninguna pregunta en este examen.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function retryCurrentTest() {
+            if (state.currentTestId === 'simulacro') {
+                startRandomTest();
+            } else {
+                startTest(state.currentTestId);
+            }
+        }
+
+        /**
+         * GESTIÓN DE LA VISTA DE RESÚMENES
+         */
+        function openSummaries() {
+            switchView('view-summaries');
+            const tabsContainer = document.getElementById('summary-tabs');
+            tabsContainer.innerHTML = '';
+
+            SUMMARIES_DATA.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `${item.badge}: ${item.title}`;
+                btn.className = index === 0
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+                btn.onclick = () => selectSummaryTab(index);
+                tabsContainer.appendChild(btn);
+            });
+
+            renderSummaryContent(0);
+        }
+
+        function selectSummaryTab(selectedIndex) {
+            const buttons = document.getElementById('summary-tabs').children;
+            Array.from(buttons).forEach((btn, idx) => {
+                btn.className = idx === selectedIndex
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+            });
+            renderSummaryContent(selectedIndex);
+        }
+
+        function renderSummaryContent(index) {
+            const summary = SUMMARIES_DATA[index];
+            const container = document.getElementById('summary-content');
+
+            let sectionsHTML = summary.sections.map(sec => `
+                <div class="space-y-3 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-900">${sec.heading}</h3>
+                    <div>${sec.content}</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-4">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">${summary.badge}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${summary.title}</h2>
+                </div>
+                <div class="space-y-6">
+                    ${sectionsHTML}
+                </div>
+            `;
+        }
+
+        /**
+         * NAVEGACIÓN ENTRE VISTAS Y UTILIDADES
+         */
+        function switchView(viewId) {
+            const views = ['view-dashboard', 'view-exam', 'view-results', 'view-summaries'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            const btnHome = document.getElementById('btn-home');
+            if (viewId === 'view-dashboard') {
+                btnHome.classList.add('hidden');
+                btnHome.classList.remove('inline-flex');
+            } else {
+                btnHome.classList.remove('hidden');
+                btnHome.classList.add('inline-flex');
+            }
+        }
+
+        function goHome() {
+            renderDashboard();
+            switchView('view-dashboard');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

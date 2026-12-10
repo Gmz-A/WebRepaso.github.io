@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación Java · Plataforma de Tests (Estilo Autoescuela)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y JetBrains Mono para bloques de código Java -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        code, pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Transiciones suaves en tarjetas */
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="bg-orange-600 p-2 rounded-xl flex items-center justify-center shadow-inner">
+                    <i class="ph-bold ph-coffee text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Programación en Java</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Simulador Oficial · DAM / DAW</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="header-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    <i class="ph-fill ph-check-circle text-emerald-400"></i>
+                    <span>5 Tests Disponibles (150 Preguntas)</span>
+                </span>
+                <button id="btn-home" onclick="goHome()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium transition-colors border border-slate-700 cursor-pointer">
+                    <i class="ph-bold ph-house"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- =========================================================
+             VISTA 1: PANEL PRINCIPAL (5 ACTIVOS + 5 HUECOS + MEZCLA + RESÚMENES)
+             ========================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- Cabecera de bienvenida -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-semibold">
+                        <i class="ph-bold ph-steering-wheel"></i>
+                        <span>Modo Examen Autoescuela · Java</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Panel de Tests y Temario Java</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Selecciona un cuestionario para comenzar o genera un <strong>Test Aleatorio Mezclado</strong> con preguntas de todos los bloques. Responde sin pistas previas y al finalizar obtendrás tu calificación oficial (máx. 10% de fallos) junto con el desglose detallado de tus errores.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
+                        <div id="stat-completed" class="text-2xl font-extrabold text-blue-600">0</div>
+                        <div class="text-xs font-medium text-slate-500">Tests Hechos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
+                        <div id="stat-passed" class="text-2xl font-extrabold text-emerald-600">0</div>
+                        <div class="text-xs font-medium text-slate-500">Aptos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leyenda rápida -->
+            <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-500 px-1">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Tests Disponibles (1–5)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span> Huecos Próximos (6–10)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span> Mezcla de Todos (30 preg.)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Resúmenes Java</span>
+                </div>
+                <span>5 Tests Activos · 5 Huecos Vacíos · Mezcla + Resúmenes</span>
+            </div>
+
+            <!-- CUADRÍCULA DE RECUADROS -->
+            <div id="grid-boxes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Se genera dinámicamente desde JavaScript -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 2: SIMULADOR DE EXAMEN (ESTILO AUTOESCUELA)
+             ========================================================= -->
+        <section id="view-exam" class="hidden space-y-6">
+            <!-- Barra superior del examen -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="exam-badge" class="text-xs font-bold uppercase tracking-wider text-blue-600">TEST 1 · JAVA</span>
+                    <h2 id="exam-title" class="text-lg sm:text-xl font-bold text-slate-900">Cargando título...</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 font-medium">Respondidas</div>
+                        <div class="text-sm font-bold text-slate-800"><span id="exam-answered-count">0</span> / <span id="exam-total-count">30</span></div>
+                    </div>
+                    <button onclick="openConfirmModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-check-square-offset text-lg"></i>
+                        <span>Finalizar Test</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Matriz de navegación rápida de preguntas (1 a 30) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Navegación de preguntas</span>
+                    <span class="text-xs text-slate-400">Haz clic en un número para saltar</span>
+                </div>
+                <div id="question-nav-grid" class="grid grid-cols-10 sm:grid-cols-15 gap-1.5 sm:gap-2">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+
+            <!-- Tarjeta de la pregunta actual -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span id="q-number-badge" class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <span id="q-origin-badge" class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Pregunta de opción múltiple</span>
+                        </div>
+                    </div>
+                    <button id="btn-clear-answer" onclick="clearCurrentAnswer()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors hidden cursor-pointer">
+                        Borrar respuesta
+                    </button>
+                </div>
+
+                <!-- Enunciado -->
+                <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                    Cargando pregunta...
+                </h3>
+
+                <!-- Bloque de código opcional -->
+                <div id="q-code-wrap" class="hidden">
+                    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto border border-slate-700 leading-relaxed"><code id="q-code"></code></pre>
+                </div>
+
+                <!-- Opciones A, B, C, D -->
+                <div id="q-options" class="space-y-3 pt-2">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <!-- Controles Anterior / Siguiente -->
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        <i class="ph-bold ph-arrow-left"></i>
+                        <span>Anterior</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <span>Siguiente</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 3: RESULTADOS Y REVISIÓN DE FALLOS
+             ========================================================= -->
+        <section id="view-results" class="hidden space-y-8">
+            <!-- Tarjeta Resumen de Calificación -->
+            <div id="result-banner" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-6">
+                <div id="result-icon-wrap" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl">
+                    <!-- Icono dinámico -->
+                </div>
+                
+                <div class="space-y-1">
+                    <span id="result-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">APTO</span>
+                    <h2 id="result-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resultado del Examen</h2>
+                    <p id="result-subtext" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Has completado el test. Revisa tus estadísticas y analiza las preguntas falladas más abajo.</p>
+                </div>
+
+                <!-- Contadores estilo autoescuela -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto pt-2">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div id="res-correct" class="text-3xl font-extrabold text-emerald-600">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 uppercase mt-1">Aciertos</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                        <div id="res-wrong" class="text-3xl font-extrabold text-rose-600">0</div>
+                        <div class="text-xs font-semibold text-rose-800 uppercase mt-1">Fallos</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <div id="res-blank" class="text-3xl font-extrabold text-slate-600">0</div>
+                        <div class="text-xs font-semibold text-slate-600 uppercase mt-1">Sin responder</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                        <div id="res-score" class="text-3xl font-extrabold text-blue-600">0.0</div>
+                        <div class="text-xs font-semibold text-blue-800 uppercase mt-1">Nota sobre 10</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                    <button onclick="retryCurrentTest()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>Repetir este Test</span>
+                    </button>
+                    <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Volver al Panel Principal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtro de revisión (Solo Fallos / Todas) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Revisión detallada de preguntas</h3>
+                    <p class="text-sm text-slate-500">Compara tu respuesta con la opción correcta y lee la justificación.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+                    <button id="filter-wrong" onclick="renderReviewList('wrong')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer">
+                        Ver solo falladas / en blanco (<span id="count-wrong-tab">0</span>)
+                    </button>
+                    <button id="filter-all" onclick="renderReviewList('all')" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        Ver todas (<span id="count-all-tab">30</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Listado de preguntas corregidas -->
+            <div id="review-list" class="space-y-4">
+                <!-- Tarjetas de revisión generadas por JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 4: RESÚMENES DEL TEMARIO (MÓDULO 12)
+             ========================================================= -->
+        <section id="view-summaries" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold mb-2">
+                        <i class="ph-bold ph-books"></i>
+                        <span>Material de Estudio · Java</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Resúmenes de Programación Java</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Esquemas clave, sintaxis y reglas fundamentales extraídas de los cuestionarios.</p>
+                </div>
+                <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors flex items-center gap-2 self-start cursor-pointer">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span>Volver al Panel</span>
+                </button>
+            </div>
+
+            <!-- Pestañas de Unidades en Resúmenes -->
+            <div class="flex flex-wrap gap-2" id="summary-tabs">
+                <!-- Generadas por JS -->
+            </div>
+
+            <!-- Contenido del Resumen Seleccionado -->
+            <div id="summary-content" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <!-- Contenido inyectado por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA FINALIZAR TEST -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+            <div class="flex items-center gap-3 text-amber-600">
+                <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning-circle text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">¿Finalizar y corregir el test?</h3>
+                    <p id="modal-confirm-text" class="text-sm text-slate-600 mt-0.5">Has respondido X de 30 preguntas.</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                Una vez entregado el examen no podrás modificar tus respuestas y pasarás directamente a ver tu nota y los fallos cometidos.
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm cursor-pointer">
+                    Seguir revisando
+                </button>
+                <button onclick="finishExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm cursor-pointer">
+                    Entregar Examen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN (Para los 5 huecos vacíos próximos) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i class="ph-fill ph-lock-key text-amber-400 text-lg"></i>
+            <span id="toast-message">Este hueco está reservado y se añadirá más adelante.</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BASE DE DATOS DE LOS 5 PDFs + 5 HUECOS RESERVADOS
+         ========================================================= -->
+    <script>
+        /**
+         * TESTS 1 AL 5: Extraídos íntegramente de Test01.pdf a Test05.pdf (30 preguntas cada uno)
+         * TESTS 6 AL 10: Huecos vacíos (null) preparados para añadirse más adelante
+         */
+        const TESTS_DATABASE = {
+            // ================= TEST 01 (Test01.pdf) =================
+            1: {
+                id: 1,
+                unit: "Bloque 1 · Fundamentos",
+                title: "Tipos de datos, Operadores, Control y Arrays (Test 01)",
+                questions: [
+                    { q: "¿Qué tipo de dato se usa habitualmente para números enteros en Java?", options: ["double", "int", "boolean", "char"], correct: 1, explanation: "int es el tipo entero más usado en Java." },
+                    { q: "¿Qué tipo permite almacenar decimales con más uso general en Java?", options: ["float", "long", "double", "byte"], correct: 2, explanation: "double es el tipo más usado para decimales." },
+                    { q: "¿Qué muestra este código?", code: "int a = 5;\nint b = 2;\nSystem.out.println(a / b);", options: ["2.5", "2", "3", "2.0"], correct: 1, explanation: "División entre enteros pierde el decimal." },
+                    { q: "¿Qué muestra este código?", code: "double a = 5;\ndouble b = 2;\nSystem.out.println(a / b);", options: ["2", "2.0", "2.5", "3"], correct: 2, explanation: "División entre double conserva decimales." },
+                    { q: "¿Qué operador devuelve el resto de una división?", options: ["/", "%", "*", "+"], correct: 1, explanation: "% devuelve el resto." },
+                    { q: "¿Qué resultado produce este código?", code: "int n = 7 % 3;\nSystem.out.println(n);", options: ["1", "2", "3", "0"], correct: 0, explanation: "7 dividido entre 3 deja resto 1." },
+                    { q: "¿Qué operador se usa para comparar igualdad en Java?", options: ["=", "==", "===", ":="], correct: 1, explanation: "== compara valores." },
+                    { q: "¿Qué tipo devuelve una expresión relacional como 5 > 3?", options: ["int", "String", "boolean", "double"], correct: 2, explanation: "Las comparaciones devuelven boolean." },
+                    { q: "¿Qué muestra este código?", code: "int edad = 20;\nSystem.out.println(edad >= 18);", options: ["true", "false", "18", "20"], correct: 0, explanation: "20 es mayor o igual que 18." },
+                    { q: "¿Qué operador lógico exige que ambas condiciones sean verdaderas?", options: ["||", "!", "&&", "=="], correct: 2, explanation: "&& requiere que ambas condiciones sean true." },
+                    { q: "¿Qué muestra este código?", code: "boolean registrado = false;\nSystem.out.println(!registrado);", options: ["false", "null", "true", "Error"], correct: 2, explanation: "! invierte el valor." },
+                    { q: "¿Qué estructura conviene usar cuando comparas una sola variable con varios valores exactos?", options: ["if", "switch", "while", "do-while"], correct: 1, explanation: "switch es ideal para múltiples valores exactos." },
+                    { q: "¿Qué ocurre si en un switch clásico falta break?", options: ["El programa termina", "Se ejecuta solo default", "Sigue en los siguientes case", "Da error"], correct: 2, explanation: "Sin break hay caída (fall-through)." },
+                    { q: "¿Qué muestra este código?", code: "int n = 1;\nswitch (n) {\n    case 1: System.out.println(\"Uno\");\n    case 2: System.out.println(\"Dos\");\n}", options: ["Uno", "Dos", "Uno y Dos", "Nada"], correct: 2, explanation: "Sin break ejecuta ambos." },
+                    { q: "¿Qué muestra este código?", code: "int n = 2;\nswitch (n) {\n    case 1 -> System.out.println(\"Uno\");\n    case 2 -> System.out.println(\"Dos\");\n    default -> System.out.println(\"Otro\");\n}", options: ["Uno", "Otro", "Uno y Dos", "Dos"], correct: 3, explanation: "Sintaxis moderna ejecuta solo el case correspondiente." },
+                    { q: "¿Qué bloque se ejecuta en switch si no coincide ningún case?", options: ["else", "final", "default", "break"], correct: 2, explanation: "default se ejecuta si no hay coincidencias." },
+                    { q: "¿Qué estructura garantiza al menos una ejecución del bloque?", options: ["while", "for", "if", "do-while"], correct: 3, explanation: "do-while ejecuta al menos una vez." },
+                    { q: "¿Qué muestra este código?", code: "int i = 1;\nwhile (i <= 3) {\n    System.out.print(i + \" \");\n    i++;\n}", options: ["1 2 3", "0 1 2", "1 2 3 4", "3 2 1"], correct: 0, explanation: "Se imprime del 1 al 3." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 3; i > 0; i--) {\n    System.out.print(i + \" \");\n}", options: ["0 1 2", "3 2 1", "1 2 3", "3 2 1 0"], correct: 1, explanation: "Cuenta descendente." },
+                    { q: "¿Qué problema puede causar un while mal planteado?", options: ["Casting implícito", "Array vacío", "String nulo", "Bucle infinito"], correct: 3, explanation: "Si no se actualiza la condición, nunca termina." },
+                    { q: "¿Qué es un array en Java?", options: ["Una estructura de tamaño fijo", "Un tipo de texto", "Un bucle", "Una condición"], correct: 0, explanation: "Un array tiene tamaño fijo." },
+                    { q: "¿Qué declaración crea un array de 5 enteros?", options: ["int numeros = new int(5);", "int[] numeros = new int[5];", "array<int> numeros = 5;", "int(5) numeros;"], correct: 1, explanation: "Sintaxis correcta de arrays." },
+                    { q: "¿Qué índice tiene el primer elemento de un array?", options: ["1", "-1", "0", "Depende"], correct: 2, explanation: "Los arrays empiezan en índice 0." },
+                    { q: "¿Qué valor tiene numeros[1]?", code: "int[] numeros = {10, 20, 30};", options: ["10", "20", "30", "Error"], correct: 1, explanation: "Índice 1 es el segundo elemento." },
+                    { q: "¿Qué propiedad indica el tamaño de un array?", options: ["size", "length()", "count", "length"], correct: 3, explanation: "length es propiedad, no método." },
+                    { q: "¿Qué muestra este código?", code: "int[] datos = {4, 8, 12};\nSystem.out.println(datos.length);", options: ["2", "3", "4", "12"], correct: 1, explanation: "Tiene 3 elementos." },
+                    { q: "¿Qué valor representa matriz[1][2]?", code: "int[][] matriz = {\n    {1, 2, 3},\n    {4, 5, 6}\n};", options: ["4", "5", "6", "3"], correct: 2, explanation: "Fila 1, columna 2 → 6." },
+                    { q: "¿Qué ocurre al sumar dos variables byte?", options: ["Resultado byte", "Resultado int", "Resultado long", "Error"], correct: 1, explanation: "Promoción automática a int." },
+                    { q: "¿Qué muestra este código?", code: "char letra = 'A';\nint codigo = letra;\nSystem.out.println(codigo);", options: ["A", "64", "66", "65"], correct: 3, explanation: "'A' en Unicode es 65." },
+                    { q: "¿Qué ocurre en este código?", code: "int numero = 10;\ndouble resultado = numero;", options: ["Error", "Casting implícito", "Casting explícito", "No compila"], correct: 1, explanation: "Java convierte int a double automáticamente." }
+                ]
+            },
+
+            // ================= TEST 02 (Test02.pdf) =================
+            2: {
+                id: 2,
+                unit: "Bloque 2 · Condicionales y Tipos",
+                title: "Estructuras if-else, Lógicos, Strings y Casting (Test 02)",
+                questions: [
+                    { q: "¿Qué muestra este código?", code: "int x = 10;\nif (x > 5) {\n    System.out.println(\"Mayor\");\n}", options: ["Mayor", "Menor", "Error", "Nada"], correct: 0, explanation: "10 es mayor que 5." },
+                    { q: "¿Qué muestra este código?", code: "int x = 3;\nif (x > 5) {\n    System.out.println(\"Mayor\");\n} else {\n    System.out.println(\"Menor\");\n}", options: ["Mayor", "Menor", "Nada", "Error"], correct: 1, explanation: "3 no es mayor que 5." },
+                    { q: "¿Qué ocurre si varias condiciones en if-else if son verdaderas?", options: ["Se ejecutan todas", "Solo la primera", "Solo la última", "Error"], correct: 1, explanation: "Solo se ejecuta la primera condición verdadera." },
+                    { q: "¿Qué muestra este código?", code: "int nota = 8;\nif (nota < 5) {\n    System.out.println(\"Suspenso\");\n} else if (nota < 9) {\n    System.out.println(\"Notable\");\n} else {\n    System.out.println(\"Sobresaliente\");\n}", options: ["Suspenso", "Notable", "Sobresaliente", "Error"], correct: 1, explanation: "8 entra en el rango de notable." },
+                    { q: "¿Qué operador se usa para negar una condición?", options: ["&&", "||", "!", "=="], correct: 2, explanation: "! niega una condición." },
+                    { q: "¿Qué muestra este código?", code: "boolean activo = true;\nif (!activo) {\n    System.out.println(\"No activo\");\n}", options: ["No activo", "Activo", "Error", "Nada"], correct: 3, explanation: "!true es false, no entra al if." },
+                    { q: "¿Qué operador lógico devuelve true si al menos una condición es verdadera?", options: ["&&", "||", "!", "=="], correct: 1, explanation: "|| es OR lógico." },
+                    { q: "¿Qué muestra este código?", code: "int edad = 17;\nboolean permiso = true;\nif (edad >= 18 || permiso) {\n    System.out.println(\"Puede entrar\");\n}", options: ["Puede entrar", "No puede", "Error", "Nada"], correct: 0, explanation: "Una condición es verdadera." },
+                    { q: "¿Qué problema tiene este código?", code: "String nombre = \"Ana\";\nif (nombre == \"Ana\") {\n    System.out.println(\"Hola\");\n}", options: ["Error compilación", "Compara mal Strings", "Funciona siempre", "Nada"], correct: 1, explanation: "Se debe usar equals() para Strings." },
+                    { q: "¿Cuál es la forma correcta de comparar Strings?", options: ["==", "equals()", "compare", "==="], correct: 1, explanation: "equals() compara contenido." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 0; i < 3; i++) {\n    System.out.print(i);\n}", options: ["012", "123", "0123", "1234"], correct: 0, explanation: "Itera de 0 a 2." },
+                    { q: "¿Qué muestra este código?", code: "int i = 0;\ndo {\n    System.out.print(i);\n    i++;\n} while (i < 2);", options: ["01", "12", "0", "1"], correct: 0, explanation: "Se ejecuta dos veces." },
+                    { q: "¿Qué muestra este código?", code: "int i = 0;\nwhile (i < 2) {\n    System.out.print(i);\n    i++;\n}", options: ["01", "12", "0", "2"], correct: 0, explanation: "while se ejecuta mientras la condición sea verdadera." },
+                    { q: "¿Qué ocurre si no se incrementa la variable en un while?", options: ["Nada", "Error", "Bucle infinito", "Se detiene"], correct: 2, explanation: "Nunca cambia la condición." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 1; i <= 3; i++) {\n    System.out.print(i);\n}", options: ["123", "012", "321", "234"], correct: 0, explanation: "Va de 1 a 3." },
+                    { q: "¿Qué tipo es boolean?", options: ["Referencia", "Primitivo", "Objeto", "Clase"], correct: 1, explanation: "boolean es tipo primitivo." },
+                    { q: "¿Qué tipo almacena un carácter?", options: ["String", "char", "int", "byte"], correct: 1, explanation: "char almacena un carácter." },
+                    { q: "¿Qué muestra este código?", code: "char c = 'A';\nSystem.out.println(c + 1);", options: ["A1", "66", "65", "Error"], correct: 1, explanation: "'A' es 65, + 1 = 66." },
+                    { q: "¿Qué ocurre en este código?", code: "int a = 5;\ndouble b = a;", options: ["Error", "Casting implícito", "Casting explícito", "No compila"], correct: 1, explanation: "Conversión automática." },
+                    { q: "¿Qué ocurre aquí?", code: "double a = 5.5;\nint b = (int) a;", options: ["Error", "5", "6", "5.5"], correct: 1, explanation: "Se trunca el decimal." },
+                    { q: "¿Qué muestra este código?", code: "int a = 5;\nint b = 3;\nSystem.out.println(a + b);", options: ["8", "15", "2", "53"], correct: 0, explanation: "Suma normal." },
+                    { q: "¿Qué hace + con Strings?", options: ["Multiplica", "Concatena", "Divide", "Resta"], correct: 1, explanation: "Concatena cadenas." },
+                    { q: "¿Qué muestra este código?", code: "String s = \"Hola\";\nSystem.out.println(s + \" Mundo\");", options: ["HolaMundo", "Hola Mundo", "Error", "Hola"], correct: 1, explanation: "Concatena texto." },
+                    { q: "¿Qué tipo es String?", options: ["Primitivo", "Referencia", "Booleano", "Numérico"], correct: 1, explanation: "String es objeto." },
+                    { q: "¿Qué ocurre aquí?", code: "byte a = 10;\nbyte b = 20;\nbyte c = a + b;", options: ["Funciona", "Error", "Resultado 30", "Resultado 0"], correct: 1, explanation: "El resultado es int." },
+                    { q: "¿Qué muestra este código?", code: "int[] arr = {1, 2, 3};\nSystem.out.println(arr[2]);", options: ["1", "2", "3", "Error"], correct: 2, explanation: "Índice 2 es el tercer elemento." },
+                    { q: "¿Qué pasa si accedes a un índice inexistente?", options: ["Devuelve null", "Error", "0", "Nada"], correct: 1, explanation: "Da excepción." },
+                    { q: "¿Qué estructura es mejor cuando conoces el número de iteraciones?", options: ["while", "do-while", "for", "if"], correct: 2, explanation: "for es ideal." },
+                    { q: "¿Qué ocurre en este código?", code: "int i = 0;\nif (i == 0)\n    System.out.println(\"Hola\");\nSystem.out.println(\"Adiós\");", options: ["Solo Hola", "Hola y Adiós", "Nada", "Error"], correct: 1, explanation: "Solo la primera línea pertenece al if." },
+                    { q: "¿Qué buena práctica evita errores en if?", options: ["No usar llaves", "Usar siempre llaves", "Usar == siempre", "Evitar boolean"], correct: 1, explanation: "Las llaves evitan errores de lógica." }
+                ]
+            },
+
+            // ================= TEST 03 (Test03.pdf) =================
+            3: {
+                id: 3,
+                unit: "Bloque 3 · Práctica de Sintaxis",
+                title: "Repaso de Lógica, Bucles, Primitivos y Buenas Prácticas (Test 03)",
+                questions: [
+                    { q: "¿Qué muestra este código?", code: "int x = 10;\nif (x > 5) {\n    System.out.println(\"Mayor\");\n}", options: ["Mayor", "Menor", "Error", "Nada"], correct: 0, explanation: "10 es mayor que 5." },
+                    { q: "¿Qué muestra este código?", code: "int x = 3;\nif (x > 5) {\n    System.out.println(\"Mayor\");\n} else {\n    System.out.println(\"Menor\");\n}", options: ["Mayor", "Menor", "Nada", "Error"], correct: 1, explanation: "3 no es mayor que 5." },
+                    { q: "¿Qué ocurre si varias condiciones en if-else if son verdaderas?", options: ["Se ejecutan todas", "Solo la primera", "Solo la última", "Error"], correct: 1, explanation: "Solo se ejecuta la primera condición verdadera." },
+                    { q: "¿Qué muestra este código?", code: "int nota = 8;\nif (nota < 5) {\n    System.out.println(\"Suspenso\");\n} else if (nota < 9) {\n    System.out.println(\"Notable\");\n} else {\n    System.out.println(\"Sobresaliente\");\n}", options: ["Suspenso", "Notable", "Sobresaliente", "Error"], correct: 1, explanation: "8 entra en el rango de notable." },
+                    { q: "¿Qué operador se usa para negar una condición?", options: ["&&", "||", "!", "=="], correct: 2, explanation: "! niega una condición." },
+                    { q: "¿Qué muestra este código?", code: "boolean activo = true;\nif (!activo) {\n    System.out.println(\"No activo\");\n}", options: ["No activo", "Activo", "Error", "Nada"], correct: 3, explanation: "!true es false, no entra al if." },
+                    { q: "¿Qué operador lógico devuelve true si al menos una condición es verdadera?", options: ["&&", "||", "!", "=="], correct: 1, explanation: "|| es OR lógico." },
+                    { q: "¿Qué muestra este código?", code: "int edad = 17;\nboolean permiso = true;\nif (edad >= 18 || permiso) {\n    System.out.println(\"Puede entrar\");\n}", options: ["Puede entrar", "No puede", "Error", "Nada"], correct: 0, explanation: "Una condición es verdadera." },
+                    { q: "¿Qué problema tiene este código?", code: "String nombre = \"Ana\";\nif (nombre == \"Ana\") {\n    System.out.println(\"Hola\");\n}", options: ["Error compilación", "Compara mal Strings", "Funciona siempre", "Nada"], correct: 1, explanation: "Se debe usar equals() para Strings." },
+                    { q: "¿Cuál es la forma correcta de comparar Strings?", options: ["==", "equals()", "compare", "==="], correct: 1, explanation: "equals() compara contenido." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 0; i < 3; i++) {\n    System.out.print(i);\n}", options: ["012", "123", "0123", "1234"], correct: 0, explanation: "Itera de 0 a 2." },
+                    { q: "¿Qué muestra este código?", code: "int i = 0;\ndo {\n    System.out.print(i);\n    i++;\n} while (i < 2);", options: ["01", "12", "0", "1"], correct: 0, explanation: "Se ejecuta dos veces." },
+                    { q: "¿Qué muestra este código?", code: "int i = 0;\nwhile (i < 2) {\n    System.out.print(i);\n    i++;\n}", options: ["01", "12", "0", "2"], correct: 0, explanation: "while se ejecuta mientras la condición sea verdadera." },
+                    { q: "¿Qué ocurre si no se incrementa la variable en un while?", options: ["Nada", "Error", "Bucle infinito", "Se detiene"], correct: 2, explanation: "Nunca cambia la condición." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 1; i <= 3; i++) {\n    System.out.print(i);\n}", options: ["123", "012", "321", "234"], correct: 0, explanation: "Va de 1 a 3." },
+                    { q: "¿Qué tipo es boolean?", options: ["Referencia", "Primitivo", "Objeto", "Clase"], correct: 1, explanation: "boolean es tipo primitivo." },
+                    { q: "¿Qué tipo almacena un carácter?", options: ["String", "char", "int", "byte"], correct: 1, explanation: "char almacena un carácter." },
+                    { q: "¿Qué muestra este código?", code: "char c = 'A';\nSystem.out.println(c + 1);", options: ["A1", "66", "65", "Error"], correct: 1, explanation: "'A' es 65, + 1 = 66." },
+                    { q: "¿Qué ocurre en este código?", code: "int a = 5;\ndouble b = a;", options: ["Error", "Casting implícito", "Casting explícito", "No compila"], correct: 1, explanation: "Conversión automática." },
+                    { q: "¿Qué ocurre aquí?", code: "double a = 5.5;\nint b = (int) a;", options: ["Error", "5", "6", "5.5"], correct: 1, explanation: "Se trunca el decimal." },
+                    { q: "¿Qué muestra este código?", code: "int a = 5;\nint b = 3;\nSystem.out.println(a + b);", options: ["8", "15", "2", "53"], correct: 0, explanation: "Suma normal." },
+                    { q: "¿Qué hace + con Strings?", options: ["Multiplica", "Concatena", "Divide", "Resta"], correct: 1, explanation: "Concatena cadenas." },
+                    { q: "¿Qué muestra este código?", code: "String s = \"Hola\";\nSystem.out.println(s + \" Mundo\");", options: ["HolaMundo", "Hola Mundo", "Error", "Hola"], correct: 1, explanation: "Concatena texto." },
+                    { q: "¿Qué tipo es String?", options: ["Primitivo", "Referencia", "Booleano", "Numérico"], correct: 1, explanation: "String es objeto." },
+                    { q: "¿Qué ocurre aquí?", code: "byte a = 10;\nbyte b = 20;\nbyte c = a + b;", options: ["Funciona", "Error", "Resultado 30", "Resultado 0"], correct: 1, explanation: "El resultado es int." },
+                    { q: "¿Qué muestra este código?", code: "int[] arr = {1, 2, 3};\nSystem.out.println(arr[2]);", options: ["1", "2", "3", "Error"], correct: 2, explanation: "Índice 2 es el tercer elemento." },
+                    { q: "¿Qué pasa si accedes a un índice inexistente?", options: ["Devuelve null", "Error", "0", "Nada"], correct: 1, explanation: "Da excepción." },
+                    { q: "¿Qué estructura es mejor cuando conoces el número de iteraciones?", options: ["while", "do-while", "for", "if"], correct: 2, explanation: "for es ideal." },
+                    { q: "¿Qué ocurre en este código?", code: "int i = 0;\nif (i == 0)\n    System.out.println(\"Hola\");\nSystem.out.println(\"Adiós\");", options: ["Solo Hola", "Hola y Adiós", "Nada", "Error"], correct: 1, explanation: "Solo la primera línea pertenece al if." },
+                    { q: "¿Qué buena práctica evita errores en if?", options: ["No usar llaves", "Usar siempre llaves", "Usar == siempre", "Evitar boolean"], correct: 1, explanation: "Las llaves evitan errores de lógica." }
+                ]
+            },
+
+            // ================= TEST 04 (Test04.pdf) =================
+            4: {
+                id: 4,
+                unit: "Bloque 4 · Iteración y Complejidad",
+                title: "Bucles, Anidamiento, Complejidad Ciclomática y Ternario (Test 04)",
+                questions: [
+                    { q: "¿Para qué sirven las estructuras iterativas?", options: ["Declarar variables", "Automatizar tareas repetitivas", "Crear clases", "Gestionar excepciones"], correct: 1, explanation: "Los bucles permiten repetir instrucciones sin escribirlas varias veces." },
+                    { q: "¿Qué bucle evalúa la condición antes de ejecutarse?", options: ["while", "do-while", "for", "switch"], correct: 0, explanation: "while comprueba la condición antes de entrar." },
+                    { q: "¿Qué puede ocurrir con un while si la condición es falsa desde el principio?", options: ["Se ejecuta una vez", "Error", "No se ejecuta nunca", "Se convierte en for"], correct: 2, explanation: "while puede no ejecutarse ninguna vez." },
+                    { q: "¿Qué muestra este código?", code: "int i = 1;\nwhile (i <= 3) {\n    System.out.print(i);\n    i++;\n}", options: ["123", "0123", "321", "Error"], correct: 0, explanation: "Se imprime 1, 2 y 3." },
+                    { q: "¿Qué problema produce olvidar actualizar la variable de control?", options: ["Error de compilación", "Bucle infinito", "NullPointerException", "Nada"], correct: 1, explanation: "La condición nunca cambia." },
+                    { q: "¿Qué característica distingue a do-while?", options: ["Nunca entra si la condición es falsa", "Es más rápido", "Se ejecuta al menos una vez", "No usa condiciones"], correct: 2, explanation: "Primero ejecuta y después comprueba." },
+                    { q: "¿Qué muestra este código?", code: "int i = 1;\ndo {\n    System.out.print(i);\n    i++;\n} while (i <= 3);", options: ["123", "0123", "321", "Error"], correct: 0, explanation: "Se ejecuta mientras i sea menor o igual que 3." },
+                    { q: "¿Qué bucle suele utilizarse cuando conocemos el número de repeticiones?", options: ["while", "switch", "for", "if"], correct: 2, explanation: "for es ideal para iteraciones contadas." },
+                    { q: "¿Cuál es la primera parte de un for?", options: ["Condición", "Inicialización", "Actualización", "Break"], correct: 1, explanation: "La inicialización establece el valor inicial." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 0; i < 3; i++) {\n    System.out.print(i);\n}", options: ["123", "012", "0123", "Error"], correct: 1, explanation: "Empieza en 0 y termina en 2." },
+                    { q: "¿Qué parte del for determina cuándo termina?", options: ["Inicialización", "Condición", "Actualización", "Variable"], correct: 1, explanation: "La condición controla la repetición." },
+                    { q: "¿Qué hace i-- en un for?", options: ["Incrementa", "Reinicia", "No cambia", "Decrementa"], correct: 3, explanation: "Reduce el valor en una unidad." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 3; i > 0; i--) {\n    System.out.print(i);\n}", options: ["321", "123", "210", "Error"], correct: 0, explanation: "Cuenta hacia atrás." },
+                    { q: "¿Qué es una iteración anidada?", options: ["Un while dentro de un switch", "Un bucle dentro de otro", "Dos variables", "Un if con for"], correct: 1, explanation: "Consiste en colocar un bucle dentro de otro." },
+                    { q: "¿Qué muestra este código?", code: "for (int i = 1; i <= 2; i++) {\n    for (int j = 1; j <= 2; j++) {\n        System.out.print(i + \",\" + j + \" \");\n    }\n}", options: ["1,1 1,2 2,1 2,2", "1,1 2,2", "1,2 2,1", "Error"], correct: 0, explanation: "Se generan todas las combinaciones." },
+                    { q: "¿Qué es el anidamiento?", options: ["Declarar métodos", "Usar operadores", "Colocar estructuras dentro de otras", "Crear objetos"], correct: 2, explanation: "Es introducir una estructura de control dentro de otra." },
+                    { q: "¿Qué combinación aparece en los apuntes como ejemplo?", options: ["while + while", "if + switch", "for + class", "switch + array"], correct: 1, explanation: "Se muestra un if que contiene un switch." },
+                    { q: "¿Cuál es un problema del exceso de anidamiento?", options: ["Mejora el rendimiento", "Reduce errores", "Facilita pruebas", "Dificulta la lectura"], correct: 3, explanation: "Más niveles hacen el código más difícil de entender." },
+                    { q: "¿Cuántos niveles de anidamiento recomienda evitar superar?", options: ["1", "2-3", "10", "No existe límite"], correct: 1, explanation: "Los apuntes recomiendan no superar 2 o 3 niveles." },
+                    { q: "¿Qué mide la complejidad ciclomática?", options: ["La memoria usada", "Los caminos posibles", "La velocidad", "Los métodos"], correct: 1, explanation: "Cuenta los caminos de ejecución posibles." },
+                    { q: "¿Cuántos caminos tiene un if-else simple?", options: ["1", "2", "3", "4"], correct: 1, explanation: "Existe un camino para el if y otro para el else." },
+                    { q: "¿Qué implica un mayor número de caminos?", options: ["Menos pruebas", "Más pruebas necesarias", "Menos errores", "Más rendimiento"], correct: 1, explanation: "Cada camino debe probarse." },
+                    { q: "¿Qué técnica reduce el anidamiento?", options: ["switch múltiple", "for infinito", "Return temprano", "Variables globales"], correct: 2, explanation: "Early return evita bloques anidados." },
+                    { q: "¿Qué ventaja tiene el return temprano?", options: ["Más claridad", "Más complejidad", "Más anidamiento", "Más memoria"], correct: 0, explanation: "Hace el código más legible." },
+                    { q: "¿Para qué sirven los métodos auxiliares?", options: ["Separar lógica", "Crear bucles", "Reducir memoria", "Eliminar variables"], correct: 0, explanation: "Permiten dividir la lógica en funciones pequeñas." },
+                    { q: "¿Qué ventaja tienen los métodos auxiliares?", options: ["Más difícil de probar", "Más reutilizable", "Más anidamiento", "Más líneas siempre"], correct: 1, explanation: "Se pueden reutilizar en distintos lugares." },
+                    { q: "¿Qué operador permite escribir un if-else de forma abreviada?", options: ["&&", "||", "?:", "%"], correct: 2, explanation: "Es el operador ternario." },
+                    { q: "¿Qué resultado obtiene esta expresión?", code: "(20 >= 18) ? \"Adulto\" : \"Menor\"", options: ["Adulto", "Menor", "Error", "true"], correct: 0, explanation: "20 es mayor o igual que 18." },
+                    { q: "¿Qué uso del operador ternario se considera mala práctica?", options: ["Condiciones simples", "Asignaciones cortas", "Expresiones muy anidadas", "Comparaciones básicas"], correct: 2, explanation: "Reduce la legibilidad." },
+                    { q: "¿Cuál es el objetivo general de las buenas prácticas vistas?", options: ["Aumentar caminos", "Reducir claridad", "Reducir testeabilidad", "Hacer el código más limpio y mantenible"], correct: 3, explanation: "Menos complejidad y mejor mantenimiento." }
+                ]
+            },
+
+            // ================= TEST 05 (Test05.pdf) =================
+            5: {
+                id: 5,
+                unit: "Bloque 5 · Cadenas y Arrays",
+                title: "Strings, StringBuilder, Matrices y Arrays (Test 05)",
+                questions: [
+                    { q: "¿Qué es un String en Java?", options: ["Un número entero", "Una secuencia de caracteres", "Un array de enteros", "Un operador lógico"], correct: 1, explanation: "Un String almacena una secuencia de caracteres." },
+                    { q: "¿Qué significa que un String sea inmutable?", options: ["Que no puede declararse", "Que cambia directamente", "Que no se modifica, se crea otro", "Que solo acepta números"], correct: 2, explanation: "Al modificar un String realmente se crea un nuevo objeto." },
+                    { q: "¿Qué muestra este código?", code: "String texto = \"Hola\";\ntexto.toUpperCase();\nSystem.out.println(texto);", options: ["HOLA", "Hola", "hola", "Error"], correct: 1, explanation: "toUpperCase() no modifica el String original si no se reasigna." },
+                    { q: "¿Qué muestra este código?", code: "String texto = \"Hola\";\ntexto = texto.toUpperCase();\nSystem.out.println(texto);", options: ["Hola", "hola", "HOLA", "Error"], correct: 2, explanation: "Al reasignar, texto pasa a contener la versión en mayúsculas." },
+                    { q: "¿Qué método devuelve la longitud de un String?", options: ["size()", "count()", "length()", "longitud()"], correct: 2, explanation: "length() devuelve el número de caracteres." },
+                    { q: "¿Qué muestra este código?", code: "String texto = \"Java\";\nSystem.out.println(texto.length());", options: ["3", "4", "5", "Java"], correct: 1, explanation: "Java tiene 4 caracteres." },
+                    { q: "¿Qué método obtiene un carácter concreto de un String?", options: ["charAt()", "getChar()", "index()", "letterAt()"], correct: 0, explanation: "charAt(indice) devuelve el carácter de una posición." },
+                    { q: "¿Qué muestra este código?", code: "String palabra = \"Hola\";\nSystem.out.println(palabra.charAt(1));", options: ["H", "o", "l", "a"], correct: 1, explanation: "Los índices empiezan en 0, por eso el índice 1 es 'o'." },
+                    { q: "¿Qué hace substring(inicio, fin)?", options: ["Borra texto", "Extrae una parte del texto", "Convierte a mayúsculas", "Divide por comas"], correct: 1, explanation: "substring extrae una porción del String." },
+                    { q: "¿Qué muestra este código?", code: "String texto = \"Programacion\";\nSystem.out.println(texto.substring(0, 4));", options: ["Pro", "Prog", "Progr", "Programa"], correct: 1, explanation: "El índice final no se incluye." },
+                    { q: "¿Qué devuelve indexOf() si no encuentra el texto buscado?", options: ["0", "null", "-1", "false"], correct: 2, explanation: "indexOf() devuelve -1 cuando no encuentra coincidencias." },
+                    { q: "¿Qué método compara correctamente el contenido de dos Strings?", options: ["==", "equals()", "compare()", "same()"], correct: 1, explanation: "equals() compara el contenido de los Strings." },
+                    { q: "¿Qué compara == con objetos String creados con new?", options: ["Contenido", "Longitud", "Referencias", "Mayúsculas"], correct: 2, explanation: "== compara si ambos objetos son la misma referencia." },
+                    { q: "¿Qué muestra este código?", code: "String a = new String(\"Java\");\nString b = new String(\"Java\");\nSystem.out.println(a == b);", options: ["true", "false", "Java", "Error"], correct: 1, explanation: "Son objetos distintos, aunque tengan el mismo contenido." },
+                    { q: "¿Qué método compara Strings ignorando mayúsculas y minúsculas?", options: ["equalsIgnoreCase()", "equals()", "ignoreCase()", "compareLower()"], correct: 0, explanation: "equalsIgnoreCase() compara sin distinguir mayúsculas." },
+                    { q: "¿Qué método elimina espacios al inicio y al final?", options: ["clean()", "stripAll()", "trim()", "removeSpace()"], correct: 2, explanation: "trim() elimina espacios externos." },
+                    { q: "¿Qué muestra este código?", code: "String nombre = \" Ana \";\nSystem.out.println(nombre.trim());", options: ["\" Ana \"", "Ana", "ana", "Error"], correct: 1, explanation: "trim() elimina espacios iniciales y finales." },
+                    { q: "¿Qué método sustituye texto dentro de un String?", options: ["replace()", "change()", "switch()", "modify()"], correct: 0, explanation: "replace() reemplaza una parte del texto por otra." },
+                    { q: "¿Qué hace split()?", options: ["Une cadenas", "Divide un texto", "Convierte a número", "Invierte texto"], correct: 1, explanation: "split() divide un String usando un separador." },
+                    { q: "¿Qué muestra este código?", code: "String datos = \"Juan,25,Madrid\";\nString[] partes = datos.split(\",\");\nSystem.out.println(partes[0]);", options: ["Juan", "25", "Madrid", "Juan, 25, Madrid"], correct: 0, explanation: "split separa por comas y partes[0] es Juan." },
+                    { q: "¿Qué se recomienda usar para muchas concatenaciones?", options: ["char", "String", "StringBuilder", "Array"], correct: 2, explanation: "StringBuilder es más eficiente para concatenar repetidamente." },
+                    { q: "¿Qué método añade contenido a un StringBuilder?", options: ["add()", "concat()", "append()", "push()"], correct: 2, explanation: "append() añade contenido al final." },
+                    { q: "¿Qué muestra este código?", code: "StringBuilder sb = new StringBuilder(\"Java\");\nsb.reverse();\nSystem.out.println(sb);", options: ["Java", "avaJ", "JAVA", "Error"], correct: 1, explanation: "reverse() invierte el contenido." },
+                    { q: "¿Qué es un array en Java?", options: ["Una colección de tamaño fijo", "Un String modificable", "Un método", "Una condición"], correct: 0, explanation: "Un array almacena varios valores del mismo tipo con tamaño fijo." },
+                    { q: "¿Qué declaración crea un array de 5 enteros?", options: ["int numeros = new int[5];", "int[] numeros = new int[5];", "array int numeros = 5;", "int numeros[] = 5;"], correct: 1, explanation: "int[] numeros = new int[5]; crea un array de 5 enteros." },
+                    { q: "¿En qué índice empieza un array?", options: ["1", "-1", "0", "Depende del tamaño"], correct: 2, explanation: "Los arrays en Java empiezan en el índice 0." },
+                    { q: "¿Qué muestra este código?", code: "int[] numeros = {10, 20, 30};\nSystem.out.println(numeros[2]);", options: ["10", "20", "30", "Error"], correct: 2, explanation: "El índice 2 corresponde al tercer elemento." },
+                    { q: "¿Cuál es el último índice de un array?", options: ["length", "length - 1", "0", "size()"], correct: 1, explanation: "Como empieza en 0, el último índice es length - 1." },
+                    { q: "¿Qué propiedad indica el tamaño de un array?", options: ["size()", "length", "count()", "length()"], correct: 1, explanation: "En arrays se usa la propiedad length." },
+                    { q: "¿Qué muestra este código?", code: "int[][] matriz = {\n    {1, 2, 3},\n    {4, 5, 6}\n};\nSystem.out.println(matriz[1][2]);", options: ["3", "4", "5", "6"], correct: 3, explanation: "matriz[1][2] accede a la segunda fila y tercera columna, valor 6." }
+                ]
+            },
+
+            // ================= 5 HUECOS VACÍOS PARA AÑADIR MÁS ADELANTE =================
+            6: null,
+            7: null,
+            8: null,
+            9: null,
+            10: null
+        };
+
+        /**
+         * BASE DE DATOS DE RESÚMENES DE JAVA (MÓDULO 12)
+         */
+        const SUMMARIES_DATA = [
+            {
+                id: "b1",
+                badge: "Bloque 1",
+                title: "Tipos Primitivos, Operadores y Casting",
+                sections: [
+                    {
+                        heading: "1. Tipos de Datos y Promoción Numérica",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Enteros y decimales:</strong> <code>int</code> es el tipo habitual para enteros y <code>double</code> para números decimales. La división entre dos enteros (<code>5 / 2</code>) trunca el decimal dando <code>2</code>; si al menos uno es <code>double</code>, devuelve <code>2.5</code>.</li>
+                                <li><strong>Caracteres y Unicode:</strong> <code>char</code> almacena un único carácter entre comillas simples (<code>'A'</code> = 65 en Unicode). Sumar un entero a un <code>char</code> (<code>'A' + 1</code>) promociona a <code>int</code> (<code>66</code>).</li>
+                                <li><strong>Casting (conversión de tipos):</strong> De menor a mayor capacidad (<code>int</code> → <code>double</code>) ocurre <strong>casting implícito</strong> automático. De mayor a menor (<code>double</code> → <code>int</code>) requiere <strong>casting explícito</strong> <code>(int)</code> y trunca la parte decimal.</li>
+                                <li><strong>Operaciones con <code>byte</code>:</strong> Al sumar dos variables <code>byte</code>, Java realiza promoción automática a <code>int</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        heading: "2. Operadores Aritméticos, Relacionales y Lógicos",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Resto de división (<code>%</code>):</strong> Devuelve el residuo entero (ej. <code>7 % 3</code> es <code>1</code>).</li>
+                                <li><strong>Comparación:</strong> <code>==</code> compara igualdad de valores primitivos (mientras <code>=</code> asigna). Toda expresión relacional (<code>5 > 3</code>) devuelve un <code>boolean</code>.</li>
+                                <li><strong>Lógicos:</strong> <code>&&</code> (AND) exige que ambas condiciones sean <code>true</code>; <code>||</code> (OR) devuelve <code>true</code> si al menos una lo es; <code>!</code> (NOT) invierte el valor booleano.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "b2",
+                badge: "Bloque 2",
+                title: "Condicionales (if-else, switch) y Bucles",
+                sections: [
+                    {
+                        heading: "1. Estructuras Condicionales",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong><code>if - else if - else</code>:</strong> Si varias ramas son verdaderas, <strong>solo se ejecuta la primera</strong> coincidencia. Usar siempre llaves <code>{ }</code> evita que solo la primera línea quede vinculada al <code>if</code>.</li>
+                                <li><strong><code>switch</code> clásico vs moderno:</strong> Ideal para comparar una variable con múltiples valores exactos. En el clásico, olvidar <code>break</code> provoca caída (<em>fall-through</em>) ejecutando los casos siguientes. La sintaxis moderna con flecha (<code>case 2 -> ...</code>) ejecuta solo ese caso. Si ninguno coincide, se ejecuta <code>default</code>.</li>
+                                <li><strong>Operador ternario (<code>?:</code>):</strong> Forma abreviada de <code>if-else</code> (<code>condicion ? valorSiTrue : valorSiFalse</code>). Evitar anidar ternarios para no perder legibilidad.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        heading: "2. Estructuras Iterativas (Bucles) y Complejidad",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong><code>while</code>:</strong> Evalúa la condición <strong>antes</strong> de entrar (puede ejecutarse 0 veces). Si no se actualiza la variable de control, provoca un <strong>bucle infinito</strong>.</li>
+                                <li><strong><code>do-while</code>:</strong> Evalúa la condición al final, garantizando al menos <strong>una ejecución</strong> del bloque.</li>
+                                <li><strong><code>for</code>:</strong> Recomendado cuando se conoce el número de iteraciones. Consta de: <em>inicialización</em>, <em>condición</em> (controla cuándo termina) y <em>actualización</em> (<code>i++</code>, <code>i--</code>).</li>
+                                <li><strong>Buenas prácticas:</strong> Evitar superar 2–3 niveles de anidamiento, usar <em>return temprano</em> y extraer métodos auxiliares para reducir la <strong>complejidad ciclomática</strong> (número de caminos posibles).</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "b3",
+                badge: "Bloque 3",
+                title: "Strings, StringBuilder y Arrays",
+                sections: [
+                    {
+                        heading: "1. Cadenas de Texto: String vs StringBuilder",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Inmutabilidad de <code>String</code>:</strong> Es un tipo de referencia inmutable; métodos como <code>toUpperCase()</code> o <code>trim()</code> devuelven un nuevo <code>String</code> sin alterar el original si no se reasigna.</li>
+                                <li><strong>Comparación:</strong> Nunca usar <code>==</code> para comparar contenido (compara referencias de memoria). Usar <code>equals()</code> o <code>equalsIgnoreCase()</code>.</li>
+                                <li><strong>Métodos esenciales:</strong> <code>length()</code> (con paréntesis), <code>charAt(i)</code>, <code>substring(inicio, fin)</code> (fin excluido), <code>indexOf()</code> (devuelve <code>-1</code> si no existe), <code>replace()</code> y <code>split(",")</code>.</li>
+                                <li><strong><code>StringBuilder</code>:</strong> Mutable y eficiente para muchas concatenaciones mediante <code>append()</code>; incluye utilidades como <code>reverse()</code>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        heading: "2. Arrays Unidimensionales y Matrices",
+                        content: `
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li><strong>Declaración y tamaño fijo:</strong> Un array almacena elementos del mismo tipo con tamaño fijo: <code>int[] numeros = new int[5];</code>.</li>
+                                <li><strong>Índices y propiedad <code>length</code>:</strong> Empiezan en índice <code>0</code> y terminan en <code>length - 1</code>. En arrays <code>length</code> es una <strong>propiedad</strong> (sin paréntesis), a diferencia de <code>String.length()</code>.</li>
+                                <li><strong>Matrices (2D):</strong> Se acceden por <code>matriz[fila][columna]</code> (base 0). Acceder fuera de rango lanza una excepción en ejecución.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ESTADO DE LA APLICACIÓN
+         */
+        let state = {
+            currentTestId: null,
+            currentTestTitle: "",
+            currentTestSubtitle: "",
+            questions: [],
+            userAnswers: [],
+            currentQuestionIndex: 0,
+            completedHistory: JSON.parse(localStorage.getItem('java_tests_history') || '{}')
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            updateGlobalStats();
+        });
+
+        /**
+         * RENDERIZA LOS 12 RECUADROS (5 ACTIVOS + 5 HUECOS VACÍOS + MEZCLA + RESÚMENES)
+         */
+        function renderDashboard() {
+            const grid = document.getElementById('grid-boxes');
+            grid.innerHTML = '';
+
+            const activeTests = Object.values(TESTS_DATABASE).filter(t => t !== null);
+            const totalQuestionsCount = activeTests.reduce((acc, t) => acc + t.questions.length, 0);
+
+            document.getElementById('header-badge').innerHTML = `
+                <i class="ph-fill ph-check-circle text-emerald-400"></i>
+                <span>${activeTests.length} Tests Activos (${totalQuestionsCount} Preguntas)</span>
+            `;
+
+            // 1. RECUADROS 1 AL 10 (Tests 1-5 activos, Tests 6-10 huecos vacíos para el futuro)
+            for (let i = 1; i <= 10; i++) {
+                const testData = TESTS_DATABASE[i];
+                const card = document.createElement('button');
+                card.type = 'button';
+
+                if (testData) {
+                    const history = state.completedHistory[i];
+                    const totalQ = testData.questions.length;
+                    const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1));
+
+                    let statusBadge = `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold">${totalQ} PREG.</span>`;
+                    if (history) {
+                        const isPassed = history.wrong <= maxAllowedErrors;
+                        statusBadge = isPassed
+                            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-check-circle"></i> APTO (${history.correct}/${totalQ})</span>`
+                            : `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold flex items-center gap-1"><i class="ph-fill ph-x-circle"></i> ${history.wrong} FALLOS</span>`;
+                    }
+
+                    card.className = "card-hover text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-blue-600/85 flex flex-col justify-between min-h-[160px] cursor-pointer group";
+                    card.onclick = () => startTest(i);
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between w-full gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center group-hover:bg-blue-700 transition-colors">${i}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">${testData.unit}</span>
+                            <h3 class="font-bold text-slate-900 text-sm leading-snug mt-0.5 line-clamp-2">${testData.title}</h3>
+                            <p class="text-[11px] text-slate-400 mt-1.5">Máx. ${maxAllowedErrors} fallos para apto</p>
+                        </div>
+                    `;
+                } else {
+                    // HUECO VACÍO (Tests 6 al 10)
+                    card.className = "text-left bg-slate-100/70 rounded-2xl p-5 border border-dashed border-slate-300 flex flex-col justify-between min-h-[160px] opacity-75 hover:opacity-95 transition-opacity cursor-not-allowed";
+                    card.onclick = () => showToast(`Test ${i}: Hueco reservado. Se añadirá más adelante.`);
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center">${i}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-500 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                                <i class="ph-bold ph-lock-simple"></i> Vacío
+                            </span>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hueco Disponible</span>
+                            <h3 class="font-semibold text-slate-500 text-sm leading-snug mt-0.5">Test ${i} · Próximamente</h3>
+                            <p class="text-[11px] text-slate-400 mt-1.5">Reservado para futuros PDFs</p>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            }
+
+            // 2. RECUADRO 11: TEST MEZCLA ALEATORIA GLOBAL
+            const mixCard = document.createElement('button');
+            mixCard.type = 'button';
+            mixCard.className = "card-hover text-left bg-gradient-to-br from-purple-600 to-indigo-700 text-white rounded-2xl p-5 shadow-sm border border-purple-500 flex flex-col justify-between min-h-[160px] cursor-pointer relative overflow-hidden group";
+            mixCard.onclick = () => startRandomTest();
+            mixCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-4 opacity-15 group-hover:scale-110 transition-transform">
+                    <i class="ph-fill ph-shuffle text-8xl"></i>
+                </div>
+                <div class="flex items-center justify-between w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold backdrop-blur-xs">MEZCLA</span>
+                    <i class="ph-bold ph-shuffle text-xl text-purple-200"></i>
+                </div>
+                <div class="mt-4 relative z-10">
+                    <h3 class="font-bold text-base leading-snug">Test Aleatorio Mezclado</h3>
+                    <p class="text-xs text-purple-100 mt-1">30 preguntas mezcladas al azar de todos los tests activos.</p>
+                </div>
+            `;
+            grid.appendChild(mixCard);
+
+            // 3. RECUADRO 12: RESÚMENES DEL TEMARIO JAVA
+            const sumCard = document.createElement('button');
+            sumCard.type = 'button';
+            sumCard.className = "card-hover text-left bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-sm border border-amber-400 flex flex-col justify-between min-h-[160px] cursor-pointer relative overflow-hidden group";
+            sumCard.onclick = () => openSummaries();
+            sumCard.innerHTML = `
+                <div class="absolute -right-4 -bottom-4 opacity-15 group-hover:scale-110 transition-transform">
+                    <i class="ph-fill ph-books text-8xl"></i>
+                </div>
+                <div class="flex items-center justify-between w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold backdrop-blur-xs">APUNTES</span>
+                    <i class="ph-bold ph-book-open-text text-xl text-amber-100"></i>
+                </div>
+                <div class="mt-4 relative z-10">
+                    <h3 class="font-bold text-base leading-snug">Resúmenes de Java</h3>
+                    <p class="text-xs text-amber-50 mt-1">Esquemas clave de operadores, bucles, Strings y arrays.</p>
+                </div>
+            `;
+            grid.appendChild(sumCard);
+        }
+
+        /**
+         * ACTUALIZA LAS ESTADÍSTICAS GLOBALES
+         */
+        function updateGlobalStats() {
+            const entries = Object.entries(state.completedHistory);
+            const completed = entries.length;
+            const passed = entries.filter(([id, item]) => {
+                const test = TESTS_DATABASE[id];
+                const totalQ = test ? test.questions.length : 30;
+                const maxErrors = Math.max(1, Math.floor(totalQ * 0.1));
+                return item.wrong <= maxErrors;
+            }).length;
+
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-passed').textContent = passed;
+        }
+
+        /**
+         * INICIA UN TEST ESPECÍFICO POR SU ID
+         */
+        function startTest(testId) {
+            const test = TESTS_DATABASE[testId];
+            if (!test) return;
+
+            state.currentTestId = testId;
+            state.currentTestSubtitle = `TEST ${testId} · ${test.unit.toUpperCase()}`;
+            state.currentTestTitle = test.title;
+            state.questions = JSON.parse(JSON.stringify(test.questions));
+            state.userAnswers = new Array(state.questions.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * INICIA EL TEST MEZCLA ALEATORIO DE TODOS LOS TESTS ACTIVOS
+         */
+        function startRandomTest() {
+            let allQuestions = [];
+            Object.values(TESTS_DATABASE).forEach(test => {
+                if (test && Array.isArray(test.questions)) {
+                    test.questions.forEach(q => {
+                        allQuestions.push({
+                            ...q,
+                            originLabel: `Test ${test.id} · ${test.unit}`
+                        });
+                    });
+                }
+            });
+
+            if (allQuestions.length === 0) {
+                showToast("No hay preguntas disponibles para mezclar.");
+                return;
+            }
+
+            // Algoritmo Fisher-Yates para mezclar todas las preguntas
+            for (let i = allQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+            }
+
+            // Seleccionar 30 preguntas aleatorias para el examen
+            const selectedQuestions = allQuestions.slice(0, 30);
+
+            state.currentTestId = 'mix';
+            state.currentTestSubtitle = "MODO MEZCLA · SIMULACRO ALEATORIO";
+            state.currentTestTitle = "Test Aleatorio Global (Mezcla de todos los tests)";
+            state.questions = selectedQuestions;
+            state.userAnswers = new Array(selectedQuestions.length).fill(null);
+            state.currentQuestionIndex = 0;
+
+            launchExamView();
+        }
+
+        /**
+         * PREPARA Y MUESTRA LA INTERFAZ DEL EXAMEN
+         */
+        function launchExamView() {
+            switchView('view-exam');
+            document.getElementById('exam-badge').textContent = state.currentTestSubtitle;
+            document.getElementById('exam-title').textContent = state.currentTestTitle;
+            document.getElementById('exam-total-count').textContent = state.questions.length;
+
+            renderQuestionNavGrid();
+            renderCurrentQuestion();
+        }
+
+        /**
+         * RENDERIZA LA CUADRÍCULA DE NAVEGACIÓN (1..30)
+         */
+        function renderQuestionNavGrid() {
+            const navGrid = document.getElementById('question-nav-grid');
+            navGrid.innerHTML = '';
+
+            state.questions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    state.currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                };
+
+                const isCurrent = idx === state.currentQuestionIndex;
+                const isAnswered = state.userAnswers[idx] !== null;
+
+                let baseClasses = "h-8 sm:h-9 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer ";
+                if (isCurrent) {
+                    baseClasses += "ring-2 ring-blue-600 ring-offset-1 bg-blue-600 text-white shadow-xs";
+                } else if (isAnswered) {
+                    baseClasses += "bg-slate-800 text-white hover:bg-slate-700";
+                } else {
+                    baseClasses += "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200";
+                }
+
+                btn.className = baseClasses;
+                navGrid.appendChild(btn);
+            });
+
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            document.getElementById('exam-answered-count').textContent = answeredCount;
+        }
+
+        /**
+         * RENDERIZA LA PREGUNTA ACTUAL, SU BLOQUE DE CÓDIGO (SI TIENE) Y OPCIONES
+         */
+        function renderCurrentQuestion() {
+            const idx = state.currentQuestionIndex;
+            const questionObj = state.questions[idx];
+            const selectedOption = state.userAnswers[idx];
+
+            document.getElementById('q-number-badge').textContent = idx + 1;
+            document.getElementById('q-origin-badge').textContent = questionObj.originLabel
+                ? `Pregunta de opción múltiple · Origen: ${questionObj.originLabel}`
+                : "Pregunta de opción múltiple";
+            document.getElementById('q-text').textContent = questionObj.q;
+
+            // Mostrar u ocultar bloque de código Java
+            const codeWrap = document.getElementById('q-code-wrap');
+            const codeEl = document.getElementById('q-code');
+            if (questionObj.code) {
+                codeEl.textContent = questionObj.code;
+                codeWrap.classList.remove('hidden');
+            } else {
+                codeWrap.classList.add('hidden');
+            }
+
+            // Mostrar u ocultar botón de borrar respuesta
+            const clearBtn = document.getElementById('btn-clear-answer');
+            if (selectedOption !== null) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            // Renderizar opciones A, B, C, D
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questionObj.options.forEach((optText, optIdx) => {
+                const isSelected = selectedOption === optIdx;
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.onclick = () => selectOption(optIdx);
+
+                optBtn.className = isSelected
+                    ? "w-full text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-slate-900 font-medium transition-all flex items-start gap-3.5 cursor-pointer shadow-xs"
+                    : "w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 transition-all flex items-start gap-3.5 cursor-pointer";
+
+                const letterBadgeClass = isSelected
+                    ? "w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                    : "w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+
+                optBtn.innerHTML = `
+                    <span class="${letterBadgeClass}">${letters[optIdx]}</span>
+                    <span class="text-sm sm:text-base leading-relaxed font-mono">${escapeHTML(optText)}</span>
+                `;
+                optionsContainer.appendChild(optBtn);
+            });
+
+            // Estado botones Anterior / Siguiente
+            document.getElementById('btn-prev').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (idx === state.questions.length - 1) {
+                nextBtn.innerHTML = `<span>Finalizar Test</span><i class="ph-bold ph-check-circle"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => openConfirmModal();
+            } else {
+                nextBtn.innerHTML = `<span>Siguiente</span><i class="ph-bold ph-arrow-right"></i>`;
+                nextBtn.className = "px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer";
+                nextBtn.onclick = () => nextQuestion();
+            }
+
+            renderQuestionNavGrid();
+        }
+
+        function selectOption(optIdx) {
+            state.userAnswers[state.currentQuestionIndex] = optIdx;
+            renderCurrentQuestion();
+        }
+
+        function clearCurrentAnswer() {
+            state.userAnswers[state.currentQuestionIndex] = null;
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                state.currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < state.questions.length - 1) {
+                state.currentQuestionIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        /**
+         * MODAL DE CONFIRMACIÓN PARA ENTREGAR EXAMEN
+         */
+        function openConfirmModal() {
+            const answeredCount = state.userAnswers.filter(a => a !== null).length;
+            const total = state.questions.length;
+            const unanswered = total - answeredCount;
+
+            let msg = `Has respondido ${answeredCount} de ${total} preguntas.`;
+            if (unanswered > 0) {
+                msg += ` Te quedan ${unanswered} sin responder (contarán como fallo).`;
+            } else {
+                msg += ` ¡Has completado todas las preguntas!`;
+            }
+
+            document.getElementById('modal-confirm-text').textContent = msg;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * CORRIGE EL EXAMEN Y MUESTRA LOS RESULTADOS (ESTILO AUTOESCUELA: MÁX 10% FALLOS)
+         */
+        function finishExam() {
+            closeConfirmModal();
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let blankCount = 0;
+            const totalQ = state.questions.length;
+
+            state.questions.forEach((q, idx) => {
+                const ans = state.userAnswers[idx];
+                if (ans === null) {
+                    blankCount++;
+                    wrongCount++;
+                } else if (ans === q.correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            if (typeof state.currentTestId === 'number') {
+                state.completedHistory[state.currentTestId] = {
+                    correct: correctCount,
+                    wrong: wrongCount,
+                    date: new Date().toISOString()
+                };
+                localStorage.setItem('java_tests_history', JSON.stringify(state.completedHistory));
+                updateGlobalStats();
+            }
+
+            const maxAllowedErrors = Math.max(1, Math.floor(totalQ * 0.1));
+            const isPassed = wrongCount <= maxAllowedErrors;
+            const scoreOver10 = ((correctCount / totalQ) * 10).toFixed(1);
+
+            const iconWrap = document.getElementById('result-icon-wrap');
+            const statusBadge = document.getElementById('result-status-badge');
+            const heading = document.getElementById('result-heading');
+            const subtext = document.getElementById('result-subtext');
+
+            if (isPassed) {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-emerald-100 text-emerald-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-trophy"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+                statusBadge.textContent = `EXAMEN APTO (≤ ${maxAllowedErrors} FALLOS)`;
+                heading.textContent = "¡Enhorabuena, has aprobado!";
+                subtext.textContent = `Has tenido ${wrongCount} ${wrongCount === 1 ? 'fallo' : 'fallos'} en total sobre ${totalQ} preguntas. Dominas los conceptos clave.`;
+            } else {
+                iconWrap.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl bg-rose-100 text-rose-600";
+                iconWrap.innerHTML = `<i class="ph-fill ph-warning-octagon"></i>`;
+                statusBadge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800";
+                statusBadge.textContent = `NO APTO (> ${maxAllowedErrors} FALLOS)`;
+                heading.textContent = "Necesitas repasar un poco más";
+                subtext.textContent = `Has acumulado ${wrongCount} fallos (el máximo permitido estilo autoescuela para ${totalQ} preguntas es ${maxAllowedErrors}). Revisa cada fallo abajo.`;
+            }
+
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-blank').textContent = blankCount;
+            document.getElementById('res-score').textContent = scoreOver10;
+            document.getElementById('count-wrong-tab').textContent = wrongCount;
+            document.getElementById('count-all-tab').textContent = totalQ;
+
+            switchView('view-results');
+            renderReviewList(wrongCount > 0 ? 'wrong' : 'all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * RENDERIZA EL DESGLOSE DE PREGUNTAS FALLADAS O TODAS
+         */
+        function renderReviewList(filterMode) {
+            const listContainer = document.getElementById('review-list');
+            listContainer.innerHTML = '';
+
+            const btnWrong = document.getElementById('filter-wrong');
+            const btnAll = document.getElementById('filter-all');
+
+            if (filterMode === 'wrong') {
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm transition-all cursor-pointer";
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            } else {
+                btnAll.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm transition-all cursor-pointer";
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            let displayedCount = 0;
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                if (filterMode === 'wrong' && isCorrect) return;
+                displayedCount++;
+
+                const card = document.createElement('div');
+                card.className = isCorrect
+                    ? "bg-white rounded-2xl p-6 shadow-xs border border-emerald-200 space-y-4"
+                    : "bg-white rounded-2xl p-6 shadow-xs border-l-4 border-l-rose-500 border-y border-r border-slate-200 space-y-4";
+
+                const statusPill = isCorrect
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><i class="ph-fill ph-check-circle"></i> Acierto</span>`
+                    : (userAns === null
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700"><i class="ph-fill ph-minus-circle"></i> Sin responder</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700"><i class="ph-fill ph-x-circle"></i> Fallada</span>`);
+
+                const codeBlockHTML = q.code
+                    ? `<pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs overflow-x-auto border border-slate-700"><code>${escapeHTML(q.code)}</code></pre>`
+                    : '';
+
+                let optionsHTML = '';
+                q.options.forEach((optText, optIdx) => {
+                    let optStyle = "p-3 rounded-xl border text-sm flex items-start gap-3 ";
+                    let badgeStyle = "w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center shrink-0 ";
+
+                    if (optIdx === q.correct) {
+                        optStyle += "bg-emerald-50/80 border-emerald-300 text-emerald-950 font-semibold";
+                        badgeStyle += "bg-emerald-600 text-white";
+                    } else if (optIdx === userAns && userAns !== q.correct) {
+                        optStyle += "bg-rose-50/80 border-rose-300 text-rose-950 line-through decoration-rose-400";
+                        badgeStyle += "bg-rose-600 text-white";
+                    } else {
+                        optStyle += "bg-slate-50/50 border-slate-200/70 text-slate-500";
+                        badgeStyle += "bg-slate-200 text-slate-600";
+                    }
+
+                    optionsHTML += `
+                        <div class="${optStyle}">
+                            <span class="${badgeStyle}">${letters[optIdx]}</span>
+                            <span class="leading-relaxed font-mono">${escapeHTML(optText)}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pregunta ${idx + 1} ${q.originLabel ? `(${q.originLabel})` : ''}</span>
+                        ${statusPill}
+                    </div>
+                    <h4 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(q.q)}</h4>
+                    ${codeBlockHTML}
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-xs sm:text-sm text-blue-950 flex items-start gap-2.5">
+                        <i class="ph-fill ph-info text-blue-600 text-lg shrink-0 mt-0.5"></i>
+                        <div><strong>Explicación:</strong> ${escapeHTML(q.explanation)}</div>
+                    </div>
+                `;
+
+                listContainer.appendChild(card);
+            });
+
+            if (displayedCount === 0 && filterMode === 'wrong') {
+                listContainer.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-2">
+                        <i class="ph-fill ph-confetti text-4xl text-emerald-600"></i>
+                        <h4 class="text-lg font-bold text-emerald-900">¡Pleno absoluto! 0 fallos</h4>
+                        <p class="text-sm text-emerald-700">No has fallado ninguna pregunta en este examen.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function retryCurrentTest() {
+            if (state.currentTestId === 'mix') {
+                startRandomTest();
+            } else {
+                startTest(state.currentTestId);
+            }
+        }
+
+        /**
+         * GESTIÓN DE LA VISTA DE RESÚMENES
+         */
+        function openSummaries() {
+            switchView('view-summaries');
+            const tabsContainer = document.getElementById('summary-tabs');
+            tabsContainer.innerHTML = '';
+
+            SUMMARIES_DATA.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `${item.badge}: ${item.title}`;
+                btn.className = index === 0
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+                btn.onclick = () => selectSummaryTab(index);
+                tabsContainer.appendChild(btn);
+            });
+
+            renderSummaryContent(0);
+        }
+
+        function selectSummaryTab(selectedIndex) {
+            const buttons = document.getElementById('summary-tabs').children;
+            Array.from(buttons).forEach((btn, idx) => {
+                btn.className = idx === selectedIndex
+                    ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition-all cursor-pointer"
+                    : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer";
+            });
+            renderSummaryContent(selectedIndex);
+        }
+
+        function renderSummaryContent(index) {
+            const summary = SUMMARIES_DATA[index];
+            const container = document.getElementById('summary-content');
+
+            let sectionsHTML = summary.sections.map(sec => `
+                <div class="space-y-3 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-900">${sec.heading}</h3>
+                    <div>${sec.content}</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-4">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">${summary.badge}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${summary.title}</h2>
+                </div>
+                <div class="space-y-6">
+                    ${sectionsHTML}
+                </div>
+            `;
+        }
+
+        /**
+         * NAVEGACIÓN ENTRE VISTAS Y UTILIDADES
+         */
+        function switchView(viewId) {
+            const views = ['view-dashboard', 'view-exam', 'view-results', 'view-summaries'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            const btnHome = document.getElementById('btn-home');
+            if (viewId === 'view-dashboard') {
+                btnHome.classList.add('hidden');
+                btnHome.classList.remove('inline-flex');
+            } else {
+                btnHome.classList.remove('hidden');
+                btnHome.classList.add('inline-flex');
+            }
+        }
+
+        function goHome() {
+            renderDashboard();
+            switchView('view-dashboard');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
