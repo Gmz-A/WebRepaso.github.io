@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Asignaturas - DAM</title>
+    <style>
+        /* --- ESTILOS GENERALES Y VARIABLES --- */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem;
+        }
+
+        /* --- CABECERA --- */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* --- CUADRÍCULA DE TARJETAS --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        /* --- ESTILO DE CADA BLOQUE / TARJETA --- */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        box-shadow 0.3s ease, 
+                        border-color 0.3s ease;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        /* Retraso escalonado para que aparezcan de forma fluida */
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.10s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.20s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+        .card:nth-child(6) { animation-delay: 0.30s; }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.75rem;
+        }
+
+        /* --- BOTÓN / PESTAÑA DE ENLACE --- */
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            transition: all 0.25s ease;
+        }
+
+        .btn-link:hover {
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            border-color: var(--accent);
+        }
+
+        .btn-link span {
+            transition: transform 0.25s ease;
+        }
+
+        .btn-link:hover span {
+            transform: translateX(4px);
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Módulos del Curso</h1>
+        <p>Selecciona una asignatura para acceder a su página correspondiente</p>
+    </header>
+
+    <main class="grid-container">
+
+        <!-- =======================================================
+             BLOQUE 1: PROGRAMACIÓN
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">01</span>
+                    <h2>Programación</h2>
+                </div>
+                <p>Apuntes, ejercicios prácticos y recursos de desarrollo.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Programacion.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+
+        <!-- =======================================================
+             BLOQUE 2: OPTATIVA (PYTHON)
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">02</span>
+                    <h2>Optativa (Python)</h2>
+                </div>
+                <p>Scripts, estructuras de datos y proyectos en Python.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Optativa.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+
+        <!-- =======================================================
+             BLOQUE 3: BASE DE DATOS
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">03</span>
+                    <h2>Base de datos</h2>
+                </div>
+                <p>Modelado entidad-relación, diseño y consultas SQL.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Base_de_Datos.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+
+        <!-- =======================================================
+             BLOQUE 4: SISTEMAS INFORMÁTICOS
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">04</span>
+                    <h2>Sistemas informáticos</h2>
+                </div>
+                <p>Hardware, redes, sistemas operativos y administración.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Sistemas_Informaticos.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+
+        <!-- =======================================================
+             BLOQUE 5: ENTORNOS DE DESARROLLO
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">05</span>
+                    <h2>Entornos de desarrollo</h2>
+                </div>
+                <p>IDEs, control de versiones, diagramas y pruebas.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Entornos_de_Desarrollo.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+
+        <!-- =======================================================
+             BLOQUE 6: LENGUAJE DE MARCAS
+             ======================================================= -->
+        <article class="card">
+            <div>
+                <div class="card-header">
+                    <span class="badge">06</span>
+                    <h2>Lenguaje de marcas</h2>
+                </div>
+                <p>HTML, CSS, XML y gestión de información web.</p>
+            </div>
+            <!-- Modifica el href con la URL o archivo de tu página -->
+            <a href="Test_Lenguaje_de_Marcas.html" class="btn-link">
+                Ir a la asignatura <span>&rarr;</span>
+            </a>
+        </article>
+
+    </main>
+
+</body>
+</html>
